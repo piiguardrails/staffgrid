@@ -2987,8 +2987,8 @@
     window.fetch = function(url, init) {
       try {
         let urlStr = typeof url === 'string' ? url : (url && url.url ? url.url : '');
-        if (urlStr.startsWith('/api') && window.location.port !== '8080') {
-          url = 'http://127.0.0.1:8080' + urlStr;
+        // Always use same-origin /api so Org Studio works on any port (8090, Docker, reverse proxy)
+        if (urlStr.startsWith('/api')) {
           urlStr = url;
         }
         if (urlStr.includes('/api') && !urlStr.includes('/api/auth/login')) {
@@ -3591,6 +3591,15 @@
 
         const thumbImg = emp.photoUrl || emp.customPhoto || (emp.gender === 'female' ? '/assets/bot_avatar_female.png' : '/assets/bot_avatar_male.png');
 
+        const safeColor = /^#[0-9a-fA-F]{3,8}$|^rgb\([\d\s.,%]+\)$|^hsl\([\d\s.,%]+\)$/.test(String(emp.accentColor || '')) ? emp.accentColor : '#38bdf8';
+        const safeThumbUrl = (u) => {
+          const s = String(u || '').trim();
+          if (/^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
+          if (/^\/(?!\/)/.test(s) || /^https?:\/\//i.test(s)) return s;
+          return '';
+        };
+        const safeJsId = String(emp.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+        const resolvedThumb = safeThumbUrl(thumbImg);
         card.innerHTML = `
           <!-- Top Input Port (Reports To Supervisor) -->
           <div class="card-port port-top" title="Input Port: Reports To Supervisor">▲</div>
@@ -3599,8 +3608,8 @@
           <div class="card-port port-bottom" title="Output Port: Subordinate Delegation Channel">▼</div>
 
           <div class="card-top">
-            <div class="card-thumb" style="border-color: ${emp.accentColor || '#38bdf8'};">
-              ${thumbImg.startsWith('data:') || thumbImg.startsWith('/') ? `<img src="${thumbImg}" alt="avatar">` : emp.thumb || '🛡️'}
+            <div class="card-thumb" style="border-color: ${escapeHtml(safeColor)};">
+              ${resolvedThumb ? `<img src="${escapeHtml(resolvedThumb)}" alt="avatar">` : escapeHtml(emp.thumb || '🛡️')}
             </div>
             <div class="card-info">
               <div class="card-name-row">
@@ -3617,10 +3626,10 @@
           </div>
 
           <div class="card-footer">
-            <span class="tier-badge tier-${emp.clearanceLevel || 3}">Tier-${emp.clearanceLevel || 3}</span>
+            <span class="tier-badge tier-${Number(emp.clearanceLevel) || 3}">Tier-${Number(emp.clearanceLevel) || 3}</span>
             <div class="card-actions-strip">
-              <button class="card-mini-btn" onclick="event.stopPropagation(); deploySubordinate('${emp.id}')" title="Deploy Sub-Agent reporting to ${escapeHtml(emp.name)}">+Sub</button>
-              <button class="card-mini-btn" onclick="event.stopPropagation(); pinnedAgentId = '${emp.id}'; selectAgent('${emp.id}', true)" title="Configure ${escapeHtml(emp.name)}'s Brain & Persona">🧠 Brain</button>
+              <button class="card-mini-btn" onclick="event.stopPropagation(); deploySubordinate('${safeJsId}')" title="Deploy Sub-Agent reporting to ${escapeHtml(emp.name)}">+Sub</button>
+              <button class="card-mini-btn" onclick="event.stopPropagation(); pinnedAgentId = '${safeJsId}'; selectAgent('${safeJsId}', true)" title="Configure ${escapeHtml(emp.name)}'s Brain & Persona">🧠 Brain</button>
             </div>
           </div>
         `;

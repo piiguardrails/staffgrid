@@ -21,10 +21,37 @@ guardrailsRouter.post('/guardrails/config', async (req, res) => {
   if (mode !== undefined && !validModes.includes(mode)) {
     return res.status(400).json({ success: false, error: 'mode must be "local", "studio", or "off".' });
   }
+  let cleanUrl: string | undefined;
+  if (typeof studioUrl === 'string') {
+    const trimmed = studioUrl.trim();
+    if (trimmed) {
+      try {
+        const parsed = new URL(trimmed);
+        if (!['http:', 'https:'].includes(parsed.protocol)) {
+          return res.status(400).json({ success: false, error: 'studioUrl must use http:// or https://.' });
+        }
+        cleanUrl = trimmed;
+      } catch {
+        return res.status(400).json({ success: false, error: 'Invalid studioUrl.' });
+      }
+    } else {
+      cleanUrl = '';
+    }
+  }
+  // Never forward an old Studio API key to a newly changed URL unless explicitly supplied
+  const current = await getGuardrailStatus(false);
+  const urlChanged = cleanUrl !== undefined && cleanUrl.replace(/\/+$/, '') !== current.studioUrl.replace(/\/+$/, '');
+  const nextKey =
+    typeof studioApiKey === 'string' && studioApiKey.trim()
+      ? studioApiKey.trim()
+      : urlChanged
+      ? ''
+      : undefined;
+
   configureGuardrails({
     mode: mode as GuardrailMode | undefined,
-    studioUrl: typeof studioUrl === 'string' ? studioUrl : undefined,
-    studioApiKey: typeof studioApiKey === 'string' ? studioApiKey : undefined,
+    studioUrl: cleanUrl,
+    studioApiKey: nextKey,
   });
   const status = await getGuardrailStatus(true);
   res.json({ success: true, ...status });

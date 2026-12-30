@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
-import { guardrail } from '../guardrails/index.js';
+import crypto from 'crypto';
+import { guardrail, MaskResult } from '../guardrails/index.js';
 import { generateCompletion } from '../llm/provider.js';
 import { cleanSentenceBoundaries } from '../llm/text_cleanup.js';
 import { memoryManager } from '../memory/memory_manager.js';
@@ -14,6 +15,66 @@ import { cleanWisprText, synthesizeSpeech } from '../voice/voice_client.js';
 import { ChatMessage } from '../types/domain.js';
 
 export const chatRouter = Router();
+
+/**
+ * Mask the current user prompt AND recent chat history in ONE unified guardrail pass
+ * so raw PII in `history` NEVER reaches the LLM and tokens stay consistent without
+ * cross-message collisions (e.g. alice@a.com -> <EMAIL_1>, bob@b.com -> <EMAIL_2>).
+ */
+async function maskConversation(
+  currentText: string,
+  rawHistory: unknown
+): Promise<{ maskedText: string; maskedHistory: ChatMessage[]; masked: MaskResult }> {
+  const cleanHistory: ChatMessage[] = Array.isArray(rawHistory)
+    ? (rawHistory as ChatMessage[])
+        .slice(-8)
+        .filter(m => m && (m.role === 'user' || m.role === 'assistant' || m.role === 'system') && typeof m.content === 'string')
+        .map(m => ({ role: m.role, content: m.content }))
+    : [];
+
+  if (cleanHistory.length === 0) {
+    const masked = await guardrail.mask(currentText);
+    return { maskedText: masked.maskedText, maskedHistory: [], masked };
+  }
+
+  const sep = `SGSEP${crypto.randomBytes(6).toString('hex').toUpperCase()}`;
+  const combined = [...cleanHistory.map(m => m.content), currentText].join(`\n${sep}\n`);
+  const masked = await guardrail.mask(combined);
+  const parts = masked.maskedText.split(new RegExp(`\\s*${sep}\\s*`));
+
+  if (parts.length === cleanHistory.length + 1) {
+    return {
+      maskedText: parts[parts.length - 1].trim(),
+      maskedHistory: cleanHistory.map((m, i) => ({ role: m.role, content: parts[i].trim() })),
+      masked,
+    };
+  }
+
+  // Fallback if an external Studio modified whitespace around the delimiter: mask each turn individually with unique prefixes
+  const mergedMapping: Record<string, string> = {};
+  const mergedEntities: Array<{ type: string; token: string }> = [];
+  const maskedHistory: ChatMessage[] = [];
+  for (let i = 0; i < cleanHistory.length; i++) {
+    const hm = await guardrail.mask(cleanHistory[i].content);
+    let content = hm.maskedText;
+    for (const [tok, orig] of Object.entries(hm.mapping)) {
+      const inner = tok.replace(/^[<\[{(]+|[>\]})]+$/g, '');
+      const scopedTok = `<H${i}_${inner}>`;
+      content = content.split(tok).join(scopedTok);
+      mergedMapping[scopedTok] = orig;
+    }
+    mergedEntities.push(...hm.entities);
+    maskedHistory.push({ role: cleanHistory[i].role, content });
+  }
+  const cur = await guardrail.mask(currentText);
+  Object.assign(mergedMapping, cur.mapping);
+  mergedEntities.push(...cur.entities);
+  return {
+    maskedText: cur.maskedText,
+    maskedHistory,
+    masked: { ...cur, mapping: mergedMapping, entities: mergedEntities },
+  };
+}
 
 async function handleChat(req: Request, res: Response) {
   const tStart = Date.now();
@@ -37,7 +98,7 @@ async function handleChat(req: Request, res: Response) {
   }
 
   const cleanedText = cleanWisprText(rawText);
-  const masked = await guardrail.mask(cleanedText);
+  const { maskedText: maskedPrompt, maskedHistory, masked } = await maskConversation(cleanedText, history);
   const key = apiKey || openrouterApiKey || undefined;
   const resolvedProvider = provider === 'openrouter' || provider === 'local' ? provider : undefined;
 
@@ -45,10 +106,10 @@ async function handleChat(req: Request, res: Response) {
     // Mode 1: Multi-agent Huddle Room
     if (isHuddleMode) {
       const result = await executeHuddleTurn({
-        prompt: masked.maskedText,
+        prompt: maskedPrompt,
         activeParticipantIds: Array.isArray(sessionParticipants) ? sessionParticipants : [],
         defaultSpeakerId: targetOfficerId || employeeId,
-        history: Array.isArray(history) ? (history as ChatMessage[]) : [],
+        history: maskedHistory,
         mapping: masked.mapping,
         roomId: req.body?.roomId,
         provider: resolvedProvider,
@@ -188,9 +249,10 @@ async function handleChat(req: Request, res: Response) {
       })
       .catch(() => []);
     if (recalled.length > 0) {
-      memoriesBlock =
-        '[RECALLED MEMORIES]:\n' +
-        recalled.map(m => `• [${m.memory.scope.toUpperCase()}] ${m.memory.content}`).join('\n');
+      const memMasked = await guardrail.mask(
+        recalled.map(m => `• [${m.memory.scope.toUpperCase()}] ${m.memory.content}`).join('\n')
+      );
+      memoriesBlock = '[RECALLED MEMORIES]:\n' + memMasked.maskedText;
     }
 
     const llmRes = await generateCompletion({
@@ -203,8 +265,8 @@ async function handleChat(req: Request, res: Response) {
             'Answer naturally, concisely, and accurately in 1 to 3 spoken sentences. Do not use markdown bullets.'
           ),
         },
-        ...(Array.isArray(history) ? (history as ChatMessage[]).slice(-6) : []),
-        { role: 'user', content: masked.maskedText },
+        ...maskedHistory.slice(-6),
+        { role: 'user', content: maskedPrompt },
       ],
       provider: resolvedProvider,
       model,
@@ -324,7 +386,7 @@ chatRouter.post('/chat/stream', async (req: Request, res: Response) => {
 
   try {
     const cleaned = cleanWisprText(rawText);
-    const masked = await guardrail.mask(cleaned);
+    const { maskedText: maskedPrompt, maskedHistory, masked } = await maskConversation(cleaned, history);
     sendEvent('meta', {
       userOriginal: rawText,
       piiDetectedCount: masked.entities.length,
@@ -371,10 +433,10 @@ chatRouter.post('/chat/stream', async (req: Request, res: Response) => {
     };
 
     const result = await executeHuddleTurn({
-      prompt: masked.maskedText,
+      prompt: maskedPrompt,
       activeParticipantIds: Array.isArray(sessionParticipants) ? sessionParticipants : [],
       defaultSpeakerId: targetOfficerId || employeeId,
-      history: Array.isArray(history) ? (history as ChatMessage[]) : [],
+      history: maskedHistory,
       mapping: masked.mapping,
       roomId: roomId || undefined,
       provider: resolvedProvider,

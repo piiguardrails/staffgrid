@@ -9,6 +9,7 @@ export type GuardrailMode = 'local' | 'studio' | 'off';
 
 export interface AppConfig {
   port: number;
+  host: string;
   corsOrigins: string[];
   authEnabled: boolean;
   authUsername: string;
@@ -76,6 +77,7 @@ if (!process.env.MEMORY_MASTER_KEY) {
 
 export const config: AppConfig = {
   port: parseInt(process.env.PORT || '8090', 10),
+  host: process.env.HOST || '127.0.0.1',
   corsOrigins: (process.env.CORS_ORIGINS || '')
     .split(',')
     .map(s => s.trim())

@@ -32,23 +32,35 @@ const publicPath = fs.existsSync(path.resolve(__dirname, '../frontend/public'))
 
 const app = express();
 const allowedCorsOrigins = config.corsOrigins;
+const isAllowedOrigin = (origin: string): boolean => {
+  if (allowedCorsOrigins.length > 0) return allowedCorsOrigins.includes(origin);
+  return /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(origin);
+};
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow same-origin / CLI requests (no Origin header)
       if (!origin) return callback(null, true);
-      // Explicit allowlist when CORS_ORIGINS is configured
-      if (allowedCorsOrigins.length > 0) {
-        return callback(null, allowedCorsOrigins.includes(origin));
-      }
-      // Local-dev default: localhost / 127.0.0.1 only (tighter than wildcard '*')
-      const isLocal = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(origin);
-      return callback(null, isLocal);
+      return callback(null, isAllowedOrigin(origin));
     },
   })
 );
+// JSON-only API: drop express.urlencoded() to eliminate HTML form CSRF vectors
 app.use(express.json({ limit: '25mb' }));
-app.use(express.urlencoded({ limit: '25mb', extended: true }));
+
+// Origin / Fetch-Metadata CSRF guard on all state-changing requests
+app.use((req, res, next) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+  const secFetchSite = String(req.headers['sec-fetch-site'] || '').toLowerCase();
+  if (secFetchSite === 'cross-site') {
+    return res.status(403).json({ success: false, error: 'Cross-site write blocked.' });
+  }
+  const origin = req.headers.origin ? String(req.headers.origin) : '';
+  if (origin && !isAllowedOrigin(origin)) {
+    return res.status(403).json({ success: false, error: 'Origin not allowed for write request.' });
+  }
+  next();
+});
 
 // Public & health routes
 app.use(modelsRouter);
@@ -115,9 +127,9 @@ async function bootstrap() {
       .catch(() => {});
   }
 
-  const server = app.listen(config.port, () => {
-    console.log(`🚀 Huddle Room:  http://localhost:${config.port}/`);
-    console.log(`🧩 Org Studio:   http://localhost:${config.port}/builder`);
+  const server = app.listen(config.port, config.host, () => {
+    console.log(`🚀 Huddle Room:  http://${config.host}:${config.port}/`);
+    console.log(`🧩 Org Studio:   http://${config.host}:${config.port}/builder`);
     console.log(`🛡️  Guardrails:   ${config.guardrailMode}`);
     console.log(`🔐 Auth Gate:    ${config.authEnabled ? 'enabled' : 'disabled (local dev)'}`);
     console.log('======================================================\n');

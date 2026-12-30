@@ -688,7 +688,20 @@
     let ccTimer = null;
 
     function esc(v) {
-      return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    // Safe JS string literal for inline HTML handlers (prevents quote breakout after HTML entity decode)
+    function escAttrJs(v) {
+      return String(v ?? '').replace(/[^a-zA-Z0-9._-]/g, '');
+    }
+
+    // Allow only safe image URLs (blocks javascript:, data:text/html, svg script payloads)
+    function safePhotoUrl(u) {
+      const s = String(u || '').trim();
+      if (/^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
+      if (/^\/(?!\/)/.test(s) || /^https?:\/\//i.test(s)) return s;
+      return '';
     }
 
     function initials(name) {
@@ -703,10 +716,10 @@
     function getUniqueRealPhoto(emp) {
       if (!emp) return '';
       if (emp.customPhoto && !/bot_avatar_(male|female)\.png/i.test(emp.customPhoto)) {
-        return emp.customPhoto;
+        return safePhotoUrl(emp.customPhoto);
       }
       if (emp.photoUrl && !/bot_avatar_(male|female)\.png/i.test(emp.photoUrl)) {
-        return emp.photoUrl;
+        return safePhotoUrl(emp.photoUrl);
       }
       return '';
     }
@@ -745,13 +758,13 @@
       const isLarge = mode === 'large';
 
       return `
-        <div class="tile ${mode} ${speaking ? 'speaking' : ''}" id="tile-${esc(emp.id)}" style="--tile-color:${esc(color)}" onclick="callOn('${esc(emp.id)}')">
+        <div class="tile ${mode} ${speaking ? 'speaking' : ''}" id="tile-${escAttrJs(emp.id)}" style="--tile-color:${esc(color)}" onclick="callOn('${escAttrJs(emp.id)}')">
           ${!isCompact ? `<span class="tile-role-chip">${esc(tierLabel(emp))}</span>` : ''}
           ${hand ? `<span class="hand-badge" title="Raised hand">✋</span>` : ''}
 
           <div class="tile-tools" onclick="event.stopPropagation()">
-            <button class="tile-icon-btn" title="Upload / update real photo" onclick="openPhotoModal('${esc(emp.id)}')">📷</button>
-            ${state.participants.length > 1 ? `<button class="tile-icon-btn danger" title="Remove from call" onclick="removeParticipant('${esc(emp.id)}')">✕</button>` : ''}
+            <button class="tile-icon-btn" title="Upload / update real photo" onclick="openPhotoModal('${escAttrJs(emp.id)}')">📷</button>
+            ${state.participants.length > 1 ? `<button class="tile-icon-btn danger" title="Remove from call" onclick="removeParticipant('${escAttrJs(emp.id)}')">✕</button>` : ''}
           </div>
 
           <div class="avatar-ring">
@@ -801,7 +814,7 @@
         const photo = getUniqueRealPhoto(e);
         const color = e.accentColor || '#38bdf8';
         return `
-          <div class="person-row" onclick="${inviteMode ? `addParticipant('${esc(e.id)}')` : `callOn('${esc(e.id)}')`}">
+          <div class="person-row" onclick="${inviteMode ? `addParticipant('${escAttrJs(e.id)}')` : `callOn('${escAttrJs(e.id)}')`}">
             <div class="person-av" style="background:${esc(color)}">
               ${photo ? `<img src="${esc(photo)}" alt="${esc(e.name)}" />` : esc(initials(e.name))}
             </div>
@@ -812,8 +825,8 @@
                 ${esc((e.tools || []).length)} tools · ${esc((e.kbScopes || []).length)} KB · T${esc(e.clearanceLevel)}
               </div>
             </div>
-            <button class="tile-icon-btn" title="Test Kokoro voice" onclick="event.stopPropagation();testEmployeeVoice('${esc(e.id)}')">▶</button>
-            <button class="tile-icon-btn" title="Upload real photo" onclick="event.stopPropagation();openPhotoModal('${esc(e.id)}')">📷</button>
+            <button class="tile-icon-btn" title="Test voice" onclick="event.stopPropagation();testEmployeeVoice('${escAttrJs(e.id)}')">▶</button>
+            <button class="tile-icon-btn" title="Upload real photo" onclick="event.stopPropagation();openPhotoModal('${escAttrJs(e.id)}')">📷</button>
             ${inviteMode
               ? `<span class="vd-pill">+ Add</span>`
               : `<span style="font-size:0.8rem">${state.currentSpeaker === e.id ? '🔊' : state.raisedHands.has(e.id) ? '✋' : '🔇'}</span>`}
@@ -860,8 +873,8 @@
                 </div>
                 <div style="font-size:0.7rem;color:var(--text-secondary);">To: ${esc(t.recipient || 'TBD')}</div>
                 ${canRun ? `<div style="display:flex;gap:5px;">
-                  <button class="vd-btn" style="padding:3px 7px;font-size:0.68rem;" onclick="runTaskNow('${esc(t.id)}')">Run now</button>
-                  <button class="vd-btn" style="padding:3px 7px;font-size:0.68rem;" onclick="cancelTaskNow('${esc(t.id)}')">Cancel</button>
+                  <button class="vd-btn" style="padding:3px 7px;font-size:0.68rem;" onclick="runTaskNow('${escAttrJs(t.id)}')">Run now</button>
+                  <button class="vd-btn" style="padding:3px 7px;font-size:0.68rem;" onclick="cancelTaskNow('${escAttrJs(t.id)}')">Cancel</button>
                 </div>` : ''}
               </div>`;
             }).join('');
@@ -976,7 +989,7 @@
               <div><strong>${esc(c.name)}</strong> (${esc(c.matchScore)}%)<div style="color:var(--text-secondary)">${esc(c.salaryExpectation)}</div></div>
               ${c.status === 'HIRED'
                 ? '<span class="vd-pill live">HIRED</span>'
-                : `<button class="vd-btn vd-btn-success" style="padding:4px 9px;font-size:0.7rem" onclick="hireCandidate('${esc(c.candidateId)}','${esc(d.reqId)}')">Hire</button>`}
+                : `<button class="vd-btn vd-btn-success" style="padding:4px 9px;font-size:0.7rem" onclick="hireCandidate('${escAttrJs(c.candidateId)}','${escAttrJs(d.reqId)}')">Hire</button>`}
             </div>`).join('') + `</div>`;
       }
       if (turn.financeDocket) {
@@ -987,7 +1000,7 @@
               <div><strong>${esc(c.capexId)}</strong> $${Number(c.amount).toLocaleString()}</div>
               ${c.status === 'APPROVED'
                 ? '<span class="vd-pill live">APPROVED</span>'
-                : `<button class="vd-btn vd-btn-success" style="padding:4px 9px;font-size:0.7rem" onclick="approveCapEx('${esc(c.capexId)}')">Approve</button>`}
+                : `<button class="vd-btn vd-btn-success" style="padding:4px 9px;font-size:0.7rem" onclick="approveCapEx('${escAttrJs(c.capexId)}')">Approve</button>`}
             </div>`).join('') + `</div>`;
       }
       if (turn.systemsDocket) {
@@ -1027,8 +1040,8 @@
           ${sent || m.status === 'cancelled'
             ? ''
             : `<div style="display:flex;gap:6px;">
-                <button class="vd-btn vd-btn-success" style="padding:4px 10px;font-size:0.7rem;" onclick="approveEmail('${esc(m.id)}')">Approve &amp; Send</button>
-                <button class="vd-btn" style="padding:4px 10px;font-size:0.7rem;" onclick="cancelEmailDraft('${esc(m.id)}')">Cancel</button>
+                <button class="vd-btn vd-btn-success" style="padding:4px 10px;font-size:0.7rem;" onclick="approveEmail('${escAttrJs(m.id)}')">Approve &amp; Send</button>
+                <button class="vd-btn" style="padding:4px 10px;font-size:0.7rem;" onclick="cancelEmailDraft('${escAttrJs(m.id)}')">Cancel</button>
               </div>`}
         </div>`;
       }
@@ -1592,7 +1605,7 @@
               <span class="vd-pill" style="margin-left:6px;">${esc(d.deptScope)}</span>
               <span class="vd-pill" style="margin-left:4px;">Tier ${esc(d.minClearanceLevel)}</span>
             </div>
-            <button class="tile-icon-btn danger" title="Delete document" onclick="deleteKbDocItem('${esc(d.id)}')">✕</button>
+            <button class="tile-icon-btn danger" title="Delete document" onclick="deleteKbDocItem('${escAttrJs(d.id)}')">✕</button>
           </div>
           <div style="color:var(--text-secondary); line-height:1.45;">${esc(d.content)}</div>
         </div>`).join('');
@@ -1610,14 +1623,14 @@
         const toolChecks = allToolDefs.map(t => {
           const on = (e.tools || []).includes(t.id);
           return `<label class="perm-toggle ${on ? 'on' : ''}">
-            <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleEmpPerm('${esc(e.id)}','tool','${esc(t.id)}',this.checked)" />
+            <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleEmpPerm('${escAttrJs(e.id)}','tool','${escAttrJs(t.id)}',this.checked)" />
             ${esc(t.id)}
           </label>`;
         }).join('');
         const scopeChecks = ALL_SCOPES.map(sc => {
           const on = (e.kbScopes || []).includes(sc);
           return `<label class="perm-toggle ${on ? 'on' : ''}">
-            <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleEmpPerm('${esc(e.id)}','scope','${esc(sc)}',this.checked)" />
+            <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleEmpPerm('${escAttrJs(e.id)}','scope','${escAttrJs(sc)}',this.checked)" />
             ${esc(sc)}
           </label>`;
         }).join('');
@@ -1627,8 +1640,8 @@
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <div><strong>${esc(e.name)}</strong> <span style="color:var(--text-secondary);">· ${esc(e.role)} (Tier ${esc(e.clearanceLevel)})</span></div>
               <div style="display:flex; align-items:center; gap:6px;">
-                <select class="field-input" style="width:auto; padding:4px 8px; font-size:0.72rem;" onchange="changeEmpVoice('${esc(e.id)}', this.value)">${voiceOpts}</select>
-                <button class="vd-btn" style="padding:4px 8px; font-size:0.72rem;" onclick="testEmployeeVoice('${esc(e.id)}')">▶ Test</button>
+                <select class="field-input" style="width:auto; padding:4px 8px; font-size:0.72rem;" onchange="changeEmpVoice('${escAttrJs(e.id)}', this.value)">${voiceOpts}</select>
+                <button class="vd-btn" style="padding:4px 8px; font-size:0.72rem;" onclick="testEmployeeVoice('${escAttrJs(e.id)}')">▶ Test</button>
               </div>
             </div>
             <div style="margin-top:8px; font-size:0.68rem; color:var(--text-secondary); font-weight:700;">TOOLS</div>
@@ -1675,7 +1688,7 @@
             </div>
             <div style="font-size:0.72rem;color:var(--text-secondary);margin-bottom:5px;">From: ${esc(m.fromName)} · To: ${esc(m.toEmail)} · Mode: ${esc(m.deliveryMode)}</div>
             <div style="white-space:pre-wrap;font-size:0.75rem;color:var(--text-primary);margin-bottom:6px;">${esc(m.bodyText)}</div>
-            ${m.status === 'draft' ? `<button class="vd-btn vd-btn-success" style="padding:4px 10px;font-size:0.7rem;" onclick="approveEmail('${esc(m.id)}').then(renderOutboxView)">Approve &amp; Send</button>` : ''}
+            ${m.status === 'draft' ? `<button class="vd-btn vd-btn-success" style="padding:4px 10px;font-size:0.7rem;" onclick="approveEmail('${escAttrJs(m.id)}').then(renderOutboxView)">Approve &amp; Send</button>` : ''}
           </div>`).join('');
     }
 

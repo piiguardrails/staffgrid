@@ -28,13 +28,16 @@ import { executeCommitment, parseTiming } from './commitments.js';
 import { financeEngine } from './engines/finance_engine.js';
 import { hrEngine } from './engines/hr_engine.js';
 import { systemsEngine } from './engines/systems_engine.js';
+import { unmaskText } from './intent_router.js';
 import { getAllowedNames, getOfficer, getRoster } from './personas.js';
 import { canEmployeeUseTool } from './tools/registry.js';
+import { guardrail } from '../guardrails/index.js';
 
 export interface AgentLoopOptions {
   employee: EmployeeRecord;
   prompt: string;
   history?: ChatMessage[];
+  mapping?: Record<string, string>;
   roomId?: string | null;
   activeParticipantIds?: string[];
   maxSteps?: number;
@@ -243,10 +246,17 @@ export async function runAgentLoop(opts: AgentLoopOptions): Promise<AgentLoopRes
       ? activeCommitments
           .map(
             t =>
-              `• [${t.id}] "${t.title}" owner=${t.ownerName} status=${t.status} trigger=${t.triggerType} runAt=${t.runAt || 'n/a'} to=${t.recipient || 'n/a'}`
+              `• [${t.id}] "${t.title}" owner=${t.ownerName} status=${t.status} trigger=${t.triggerType} runAt=${t.runAt || 'n/a'} to=${t.recipient ? (t.recipient === config.defaultRecipientEmail ? t.recipient : '<REDACTED_EMAIL>') : 'n/a'}`
           )
           .join('\n')
       : '(none)';
+
+  let memoriesBlock = '[RECALLED ENCRYPTED MEMORIES]: (none relevant)';
+  if (memories.length > 0) {
+    const rawMemText = memories.map(m => `• [${m.memory.scope}] ${m.memory.content}`).join('\n');
+    const safeMem = await guardrail.mask(rawMemText);
+    memoriesBlock = `[RECALLED ENCRYPTED MEMORIES]:\n${safeMem.maskedText}`;
+  }
 
   const systemPrompt = [
     `You are ${emp.name}, ${emp.role} in ${emp.dept} at Apex Global Technologies.`,
@@ -260,9 +270,7 @@ export async function runAgentLoop(opts: AgentLoopOptions): Promise<AgentLoopRes
     '',
     `[ACTIVE COMMITMENTS & OPEN QUESTIONS]:\n${commitmentsText}`,
     '',
-    memories.length > 0
-      ? `[RECALLED ENCRYPTED MEMORIES]:\n${memories.map(m => `• [${m.memory.scope}] ${m.memory.content}`).join('\n')}`
-      : `[RECALLED ENCRYPTED MEMORIES]: (none relevant)`,
+    memoriesBlock,
     '',
     `[YOUR AUTHORIZED TOOLS]:\n${buildToolCatalogText(emp, allowAskColleague)}`,
     '',
@@ -500,12 +508,17 @@ export async function runAgentLoop(opts: AgentLoopOptions): Promise<AgentLoopRes
         });
         observation = `Generated report ${reportArtifact.id}: "${reportArtifact.title}".`;
       } else if (toolName === 'draft_email') {
+        const rawTo = String(args.to || config.defaultRecipientEmail);
+        const realTo = unmaskText(rawTo, opts.mapping);
+        const safeTo = realTo && !/<[A-Z0-9_:]+>/.test(realTo) && !/[X]{2,}/.test(realTo) ? realTo : config.defaultRecipientEmail;
+        const safeSubject = unmaskText(String(args.subject || 'Update from StaffGrid'), opts.mapping);
+        const safeBody = unmaskText(String(args.body || ''), opts.mapping);
         emailDraft = saveEmailDraft({
           fromEmployeeId: emp.id,
           fromName: emp.name,
-          toEmail: String(args.to || config.defaultRecipientEmail),
-          subject: String(args.subject || 'Update from StaffGrid'),
-          bodyText: String(args.body || ''),
+          toEmail: safeTo,
+          subject: safeSubject,
+          bodyText: safeBody,
           reportId: args.includeReportId ? String(args.includeReportId) : (reportArtifact?.id || null),
         });
         recapNote = `Drafted email to ${emailDraft.toEmail}: "${emailDraft.subject}"`;
@@ -525,14 +538,21 @@ export async function runAgentLoop(opts: AgentLoopOptions): Promise<AgentLoopRes
           ? args.taskType
           : 'email_summary') as any;
 
+        const rawRecipient = String(args.recipient || config.defaultRecipientEmail);
+        const realRecipient = unmaskText(rawRecipient, opts.mapping);
+        const safeRecipient =
+          realRecipient && !/<[A-Z0-9_:]+>/.test(realRecipient) && !/[X]{2,}/.test(realRecipient)
+            ? realRecipient
+            : config.defaultRecipientEmail;
+
         commitmentTask = automationRepo.createTask({
           roomId: opts.roomId || null,
           ownerId: emp.id,
           ownerName: emp.name,
           taskType,
-          title: String(args.title || (taskType === 'email_summary' ? 'Meeting Minutes' : 'Executive Report')),
-          instruction: String(args.instruction || opts.prompt),
-          recipient: String(args.recipient || config.defaultRecipientEmail),
+          title: unmaskText(String(args.title || (taskType === 'email_summary' ? 'Meeting Minutes' : 'Executive Report')), opts.mapping),
+          instruction: unmaskText(String(args.instruction || opts.prompt), opts.mapping),
+          recipient: safeRecipient,
           missingFields: status === 'awaiting_clarification' ? ['time'] : [],
           triggerType: status === 'waiting_for_meeting_end' ? 'post_meeting' : status === 'scheduled' ? 'scheduled' : 'needs_clarification',
           status,
@@ -547,7 +567,7 @@ export async function runAgentLoop(opts: AgentLoopOptions): Promise<AgentLoopRes
           emailDraft = exec.email;
           observation = `Executed immediately: ${exec.task.resultSummary}`;
         } else {
-          observation = `Saved commitment ${commitmentTask.id} with status="${commitmentTask.status}", runAt=${commitmentTask.runAt || 'null'}, recipient=${commitmentTask.recipient}.`;
+          observation = `Saved commitment ${commitmentTask.id} with status="${commitmentTask.status}", runAt=${commitmentTask.runAt || 'null'}, recipient=<REDACTED_EMAIL>.`;
         }
       } else if (toolName === 'update_commitment') {
         const existing = automationRepo.getTask(String(args.taskId || ''));
@@ -563,12 +583,17 @@ export async function runAgentLoop(opts: AgentLoopOptions): Promise<AgentLoopRes
               : nextRunAt
               ? 'scheduled'
               : existing.status);
+          const nextRecRaw = args.recipient ? unmaskText(String(args.recipient), opts.mapping) : existing.recipient;
+          const safeNextRec =
+            nextRecRaw && !/<[A-Z0-9_:]+>/.test(nextRecRaw) && !/[X]{2,}/.test(nextRecRaw)
+              ? nextRecRaw
+              : existing.recipient;
           commitmentTask = automationRepo.updateTask(existing.id, {
             status: nextStatus as any,
             triggerType: nextStatus === 'waiting_for_meeting_end' ? 'post_meeting' : nextStatus === 'scheduled' ? 'scheduled' : existing.triggerType,
             runAt: nextRunAt,
-            recipient: args.recipient || existing.recipient,
-            instruction: args.note ? `${existing.instruction} | Update: ${args.note}` : existing.instruction,
+            recipient: safeNextRec,
+            instruction: args.note ? `${existing.instruction} | Update: ${unmaskText(String(args.note), opts.mapping)}` : existing.instruction,
             missingFields: nextStatus === 'awaiting_clarification' ? ['time'] : [],
           })!;
           recapNote = `Updated commitment "${commitmentTask.title}" → ${commitmentTask.status.replace(/_/g, ' ')}`;
