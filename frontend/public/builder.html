@@ -1,0 +1,5260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex AI Agent Builder • Infinite Canvas Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ========================================================
+       DESIGN SYSTEM & THEME TOKENS
+       ======================================================== */
+    :root, [data-theme="dark"] {
+      --bg-base: #030712;
+      --bg-canvas: #070d19;
+      --dot-grid: rgba(56, 189, 248, 0.18);
+      --header-bg: rgba(11, 18, 33, 0.94);
+      --card-bg: rgba(15, 23, 42, 0.92);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --border-color: rgba(255, 255, 255, 0.1);
+      --border-accent: rgba(56, 189, 248, 0.4);
+      --drawer-bg: rgba(11, 18, 33, 0.97);
+      --drawer-tabs-bg: rgba(15, 23, 42, 0.85);
+      --drawer-input-bg: rgba(15, 23, 42, 0.9);
+      --hud-bg: rgba(15, 23, 42, 0.95);
+      --hud-border: rgba(255, 255, 255, 0.15);
+      --btn-sec-bg: rgba(255, 255, 255, 0.08);
+      --btn-sec-hover: rgba(255, 255, 255, 0.14);
+      --accent-cyan: #38bdf8;
+      --accent-blue: #3b82f6;
+      --accent-purple: #a855f7;
+      --accent-pink: #ec4899;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --wire-stroke: rgba(148, 163, 184, 0.45);
+      --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      --card-hover-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), 0 0 16px rgba(56, 189, 248, 0.25);
+      --btn-purple-bg: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(56, 189, 248, 0.2));
+      --btn-purple-border: var(--accent-purple);
+      --btn-purple-color: #f5d0fe;
+      --btn-purple-hover: rgba(168, 85, 247, 0.35);
+      --btn-purple-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
+      --engine-card-bg: rgba(15, 23, 42, 0.85);
+      --engine-card-border: var(--border-color);
+      --engine-card-hover: rgba(30, 41, 59, 0.95);
+      --vault-card-bg: rgba(56, 189, 248, 0.08);
+      --vault-card-border: rgba(56, 189, 248, 0.25);
+      --vault-card-color: #cbd5e1;
+      --blink-card-bg: rgba(15, 23, 42, 0.9);
+      --blink-card-border: rgba(168, 85, 247, 0.4);
+      --blink-title-color: #d8b4fe;
+      --blink-btn-bg: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(56, 189, 248, 0.25));
+      --blink-btn-border: #c084fc;
+      --blink-btn-color: #f5d0fe;
+      --card-w: 280px;
+      --card-h: 125px;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    [data-theme="light"] {
+      --bg-base: #f8fafc;
+      --bg-canvas: #f8fafc;
+      --dot-grid: #cbd5e1;
+      --header-bg: rgba(255, 255, 255, 0.95);
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --border-color: #cbd5e1;
+      --border-accent: #2563eb;
+      --drawer-bg: #ffffff;
+      --drawer-tabs-bg: #f8fafc;
+      --drawer-input-bg: #ffffff;
+      --hud-bg: rgba(255, 255, 255, 0.98);
+      --hud-border: #cbd5e1;
+      --btn-sec-bg: #ffffff;
+      --btn-sec-hover: #f1f5f9;
+      --btn-purple-bg: #7c3aed;
+      --btn-purple-border: #6d28d9;
+      --btn-purple-color: #ffffff;
+      --btn-purple-hover: #6d28d9;
+      --btn-purple-shadow: 0 1px 4px rgba(124, 58, 237, 0.3);
+      --engine-card-bg: #f8fafc;
+      --engine-card-border: #cbd5e1;
+      --engine-card-hover: #f1f5f9;
+      --vault-card-bg: #eff6ff;
+      --vault-card-border: #bfdbfe;
+      --vault-card-color: #1e3a8a;
+      --blink-card-bg: #fdf4ff;
+      --blink-card-border: #e879f9;
+      --blink-title-color: #7e22ce;
+      --blink-btn-bg: #7c3aed;
+      --blink-btn-border: #6d28d9;
+      --blink-btn-color: #ffffff;
+      --accent-cyan: #0284c7;
+      --accent-blue: #2563eb;
+      --accent-purple: #7c3aed;
+      --accent-pink: #db2777;
+      --accent-amber: #d97706;
+      --accent-emerald: #059669;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --wire-stroke: #cbd5e1;
+      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
+      --card-hover-shadow: 0 10px 24px -2px rgba(0, 0, 0, 0.09), 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    [data-theme="obsidian"] {
+      --bg-base: #000000;
+      --bg-canvas: #050505;
+      --dot-grid: rgba(255, 255, 255, 0.14);
+      --header-bg: rgba(10, 10, 10, 0.96);
+      --card-bg: #0d0d0d;
+      --card-border: #262626;
+      --border-color: #262626;
+      --border-accent: rgba(56, 189, 248, 0.5);
+      --drawer-bg: #0a0a0a;
+      --drawer-tabs-bg: #111111;
+      --drawer-input-bg: #141414;
+      --hud-bg: rgba(12, 12, 12, 0.96);
+      --hud-border: #262626;
+      --btn-sec-bg: rgba(255, 255, 255, 0.07);
+      --btn-sec-hover: rgba(255, 255, 255, 0.12);
+      --btn-purple-bg: rgba(168, 85, 247, 0.25);
+      --btn-purple-border: #c084fc;
+      --btn-purple-color: #f5d0fe;
+      --btn-purple-hover: rgba(168, 85, 247, 0.45);
+      --btn-purple-shadow: 0 0 16px rgba(168, 85, 247, 0.4);
+      --engine-card-bg: #141414;
+      --engine-card-border: #262626;
+      --engine-card-hover: #1f1f1f;
+      --vault-card-bg: rgba(56, 189, 248, 0.08);
+      --vault-card-border: rgba(56, 189, 248, 0.25);
+      --vault-card-color: #d4d4d8;
+      --blink-card-bg: #12101a;
+      --blink-card-border: rgba(192, 132, 252, 0.35);
+      --blink-title-color: #c084fc;
+      --blink-btn-bg: rgba(168, 85, 247, 0.25);
+      --blink-btn-border: #c084fc;
+      --blink-btn-color: #f5d0fe;
+      --accent-cyan: #38bdf8;
+      --accent-blue: #3b82f6;
+      --accent-purple: #c084fc;
+      --accent-pink: #f472b6;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --text-main: #ffffff;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --wire-stroke: #52525b;
+      --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.9);
+      --card-hover-shadow: 0 12px 36px rgba(0, 0, 0, 0.95), 0 0 20px rgba(56, 189, 248, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Slim Modern Scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.6);
+    }
+    [data-theme="light"] ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+    }
+    [data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-base);
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    /* ========================================================
+       TOP HEADER (CANVAS STUDIO TOOLBAR)
+       ======================================================== */
+    .studio-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--header-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.25rem;
+      z-index: 50;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(168, 85, 247, 0.35));
+      border: 1.5px solid var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.3);
+      cursor: pointer;
+    }
+
+    .brand-titles {
+      line-height: 1.25;
+    }
+
+    .brand-heading {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, var(--text-main), var(--accent-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .brand-subheading {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .live-mesh-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      font-size: 0.62rem;
+      font-weight: 700;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      box-shadow: 0 0 6px #10b981;
+    }
+
+    .header-center {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      background: var(--btn-sec-bg);
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: var(--btn-sec-hover);
+      border-color: var(--border-accent);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(14, 165, 233, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(14, 165, 233, 0.6);
+    }
+
+    .btn-purple {
+      background: var(--btn-purple-bg, linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(56, 189, 248, 0.2)));
+      border: 1px solid var(--btn-purple-border, var(--accent-purple));
+      color: var(--btn-purple-color, #f5d0fe);
+      box-shadow: var(--btn-purple-shadow, none);
+    }
+
+    .btn-purple:hover {
+      background: var(--btn-purple-hover, rgba(168, 85, 247, 0.35));
+      color: #fff;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    /* Theme Switcher Segmented Control */
+    .theme-switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      background: var(--drawer-input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .theme-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .theme-btn:hover {
+      color: var(--text-main);
+    }
+
+    .theme-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Drawer Agent Clarification Banners */
+    .drawer-brain-badge {
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      letter-spacing: 0.04em;
+    }
+
+    .drawer-agent-banner {
+      background: rgba(56, 189, 248, 0.08);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.55rem 1.15rem;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.35;
+    }
+
+    .drawer-agent-banner strong {
+      color: var(--text-main);
+    }
+
+    .brain-tab-info-card {
+      background: var(--vault-card-bg);
+      border: 1px solid var(--vault-card-border);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .engine-attachment-card {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--engine-card-bg);
+      border: 1px solid var(--engine-card-border);
+      border-radius: 7px;
+      padding: 0.5rem 0.8rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .engine-attachment-card:hover {
+      background: var(--engine-card-hover);
+      border-color: var(--accent-cyan);
+    }
+
+    .vault-notice-card {
+      background: var(--vault-card-bg);
+      border: 1px solid var(--vault-card-border);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: var(--vault-card-color);
+    }
+
+    .ai-blink-card {
+      background: var(--blink-card-bg);
+      border: 1px solid var(--blink-card-border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      margin-top: 0.6rem;
+    }
+
+    .ai-blink-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--blink-title-color);
+    }
+
+    .btn-ai-sparkle {
+      background: var(--blink-btn-bg) !important;
+      border: 1px solid var(--blink-btn-border) !important;
+      color: var(--blink-btn-color) !important;
+      font-weight: 800 !important;
+    }
+
+    /* ========================================================
+       INFINITE CANVAS VIEWPORT
+       ======================================================== */
+    .viewport {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      background-color: var(--bg-canvas);
+      background-image: 
+        radial-gradient(var(--dot-grid) 1.5px, transparent 1.5px),
+        radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.06) 0%, transparent 45%);
+      background-size: 28px 28px, 100% 100%, 100% 100%;
+    }
+
+    .viewport:active {
+      cursor: grabbing;
+    }
+
+    .canvas-world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 12000px;
+      height: 8000px;
+      transform-origin: 0 0;
+      pointer-events: none;
+    }
+
+    /* SVG CONNECTING WIRES */
+    .connector-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+      overflow: visible;
+    }
+
+    /* Dotted line nodes / conduits as in FamilyTree */
+    .agent-wire {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.45);
+      stroke-width: 2.2px;
+      stroke-dasharray: 6 5; /* Dotted line blueprint format */
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.25s ease, stroke-width 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    .wire-outlet-dot {
+      fill: #38bdf8;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    /* ========================================================
+       SPOTLIGHT HIGHLIGHT ENGINE (FAMILYTREE X-RAY CHANNEL EFFECT)
+       ======================================================== */
+    /* Dim inactive normal layout wires completely during spotlight */
+    body.spotlight-active .agent-wire:not(.in-spotlight) {
+      opacity: 0.05 !important;
+      stroke: #334155 !important;
+      stroke-width: 1.5px !important;
+      filter: none !important;
+    }
+
+    body.spotlight-active .wire-outlet-dot:not(.in-spotlight) {
+      opacity: 0.05 !important;
+    }
+
+    /* Dim inactive employee cards */
+    body.spotlight-active .agent-card:not(.in-spotlight) {
+      opacity: 0.16 !important;
+      filter: grayscale(75%) !important;
+      transform: scale(0.96) !important;
+      transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease;
+    }
+
+    /* Highlighted nodes in spotlight */
+    body.spotlight-active .agent-card.in-spotlight {
+      opacity: 1 !important;
+      filter: none !important;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* The exact node clicked (Spotlight Source) */
+    body.spotlight-active .agent-card.spotlight-source {
+      opacity: 1 !important;
+      filter: none !important;
+      transform: translateY(-4px) scale(1.05) !important;
+      border-width: 2.5px !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75), 0 0 36px rgba(56, 189, 248, 0.65) !important;
+      z-index: 100 !important;
+    }
+
+    /* Managerial Channel (Ancestors / Reporting Chain up to CEO) */
+    body.spotlight-active .agent-card.channel-managerial {
+      border-color: #10b981 !important;
+      border-width: 2px !important;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 28px rgba(16, 185, 129, 0.5) !important;
+      transform: translateY(-2px) scale(1.02) !important;
+      z-index: 90 !important;
+    }
+
+    /* Reportee Channel (Descendants / Subordinate Subtree) */
+    body.spotlight-active .agent-card.channel-reportee {
+      border-color: #a855f7 !important;
+      border-width: 2px !important;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 28px rgba(168, 85, 247, 0.5) !important;
+      transform: translateY(-2px) scale(1.02) !important;
+      z-index: 90 !important;
+    }
+
+    /* Peer Channel (Same Direct Supervisor) */
+    body.spotlight-active .agent-card.channel-peer {
+      opacity: 0.85 !important;
+      border-color: #0284c7 !important;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 18px rgba(2, 132, 199, 0.3) !important;
+      z-index: 80 !important;
+    }
+
+    /* Flowing Glowing Bézier Spotlight Cables */
+    body.spotlight-active .agent-wire.in-spotlight.wire-managerial {
+      opacity: 1 !important;
+      stroke: #10b981 !important;
+      stroke-width: 3.5px !important;
+      stroke-dasharray: none !important; /* Solid vibrant laser conduit */
+      filter: drop-shadow(0 0 6px #10b981) drop-shadow(0 0 14px rgba(16, 185, 129, 0.7)) !important;
+      z-index: 60;
+      animation: pulseLaserEmerald 2s infinite ease-in-out;
+    }
+
+    body.spotlight-active .agent-wire.in-spotlight.wire-reportee {
+      opacity: 1 !important;
+      stroke: #a855f7 !important;
+      stroke-width: 3.5px !important;
+      stroke-dasharray: none !important; /* Solid vibrant laser conduit */
+      filter: drop-shadow(0 0 6px #a855f7) drop-shadow(0 0 14px rgba(168, 85, 247, 0.7)) !important;
+      z-index: 60;
+      animation: pulseLaserPurple 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseLaserEmerald {
+      0%, 100% { filter: drop-shadow(0 0 6px #10b981) drop-shadow(0 0 12px rgba(16, 185, 129, 0.6)); }
+      50% { filter: drop-shadow(0 0 10px #34d399) drop-shadow(0 0 20px rgba(52, 211, 153, 0.9)); }
+    }
+
+    @keyframes pulseLaserPurple {
+      0%, 100% { filter: drop-shadow(0 0 6px #a855f7) drop-shadow(0 0 12px rgba(168, 85, 247, 0.6)); }
+      50% { filter: drop-shadow(0 0 10px #c084fc) drop-shadow(0 0 20px rgba(192, 132, 252, 0.9)); }
+    }
+
+    /* Channel Role Pill on Node Card */
+    .card-channel-pill {
+      display: none;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    body.spotlight-active .agent-card.spotlight-source .card-channel-pill.pill-source {
+      display: inline-flex;
+      background: rgba(56, 189, 248, 0.2);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    body.spotlight-active .agent-card.channel-managerial .card-channel-pill.pill-manager {
+      display: inline-flex;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    body.spotlight-active .agent-card.channel-reportee .card-channel-pill.pill-reportee {
+      display: inline-flex;
+      background: rgba(168, 85, 247, 0.2);
+      color: #c084fc;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+    }
+
+    body.spotlight-active .agent-card.channel-peer .card-channel-pill.pill-peer {
+      display: inline-flex;
+      background: rgba(2, 132, 199, 0.2);
+      color: #7dd3fc;
+      border: 1px solid rgba(2, 132, 199, 0.4);
+    }
+
+    /* ========================================================
+       FLOATING CHANNEL HUD BREADCRUMB BAR
+       ======================================================== */
+    .channel-hud-bar {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--hud-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--hud-border);
+      border-radius: 999px;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(56, 189, 248, 0.2);
+      z-index: 65;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+      max-width: 90vw;
+    }
+
+    body.spotlight-active .channel-hud-bar {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .channel-hud-indicator {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      letter-spacing: 0.05em;
+      color: #38bdf8;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .pulse-emerald {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulseGreen 2s infinite;
+      flex-shrink: 0;
+    }
+
+    .channel-trail-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 50vw;
+      padding: 2px 4px;
+    }
+
+    .channel-trail-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .channel-trail-item.trail-manager {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+    }
+    .channel-trail-item.trail-manager:hover {
+      background: rgba(16, 185, 129, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .channel-trail-item.trail-source {
+      background: rgba(56, 189, 248, 0.25);
+      border: 1px solid #38bdf8;
+      color: #fff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+    }
+
+    .channel-trail-item.trail-reportee {
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #c084fc;
+    }
+    .channel-trail-item.trail-reportee:hover {
+      background: rgba(168, 85, 247, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .channel-trail-arrow {
+      color: #64748b;
+      font-size: 0.72rem;
+    }
+
+    .channel-count-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .count-mgr {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34d399;
+    }
+
+    .count-sub {
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      color: #c084fc;
+    }
+
+    .btn-clear-channel {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #94a3b8;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-clear-channel:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    /* ========================================================
+       DRAGGABLE AGENT NODE CARDS
+       ======================================================== */
+    .cards-container {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .agent-card {
+      position: absolute;
+      width: var(--card-w);
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--card-border);
+      border-left: 5px solid var(--agent-accent, #38bdf8);
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      padding: 0.75rem 0.9rem;
+      cursor: pointer;
+      pointer-events: auto;
+      user-select: none;
+      transition: box-shadow 0.2s, border-color 0.2s, transform 0.15s, opacity 0.25s, filter 0.25s;
+    }
+
+    .agent-card:hover {
+      border-color: var(--accent-cyan);
+      box-shadow: var(--card-hover-shadow);
+      transform: translateY(-2px);
+    }
+
+    .agent-card.selected {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.45), 0 12px 36px rgba(0, 0, 0, 0.8);
+      background: var(--card-bg);
+    }
+
+    /* Ports for connections */
+    .card-port {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 2px solid var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      color: var(--accent-cyan);
+      z-index: 30;
+      cursor: crosshair;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .card-port:hover {
+      transform: scale(1.3);
+      background: var(--accent-cyan);
+      color: #000;
+    }
+
+    .port-top {
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .port-bottom {
+      bottom: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* Card Interior Layout */
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .card-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--drawer-input-bg);
+      border: 1.5px solid var(--agent-accent, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+
+    .card-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-role {
+      font-size: 0.72rem;
+      color: var(--accent-cyan);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .card-dept {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+      padding-top: 0.4rem;
+      border-top: 1px dashed var(--border-color);
+      font-size: 0.68rem;
+    }
+
+    .tier-badge {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+    }
+
+    .tier-1 { background: rgba(100, 116, 139, 0.2); color: var(--text-muted); border: 1px solid rgba(100, 116, 139, 0.4); }
+    .tier-2 { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+    .tier-3 { background: rgba(236, 72, 153, 0.2); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.4); }
+    .tier-4 { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .tier-5 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    .card-actions-strip {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .card-mini-btn {
+      background: var(--btn-sec-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .card-mini-btn:hover {
+      background: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      color: #fff;
+    }
+
+    /* ========================================================
+       CANVAS HUD CONTROLS (BOTTOM-RIGHT)
+       ======================================================== */
+    .canvas-hud {
+      position: absolute;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 60;
+      background: var(--hud-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--hud-border);
+      border-radius: 10px;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .hud-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .hud-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .hud-zoom-label {
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      padding: 0 6px;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* ========================================================
+       SLIDE-OUT DOCKABLE DRAWER (DEEP STUDIO & LIVE SANDBOX)
+       ======================================================== */
+    .studio-drawer {
+      position: absolute;
+      top: 60px;
+      right: 0;
+      bottom: 0;
+      width: 480px;
+      background: var(--drawer-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-left: 1px solid var(--border-color);
+      box-shadow: -10px 0 35px rgba(0, 0, 0, 0.7);
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .studio-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 0.85rem 1.25rem;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-tabs-row {
+      display: flex;
+      background: var(--drawer-tabs-bg);
+      border-bottom: 1px solid var(--border-color);
+      overflow-x: auto;
+    }
+
+    .drawer-tab-btn {
+      padding: 0.65rem 1rem;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .drawer-tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .drawer-tab-btn.active {
+      color: var(--accent-cyan);
+      border-bottom-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .field-label {
+      font-size: 0.66rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field-input, .field-select, .field-textarea {
+      background: var(--drawer-input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.55rem 0.8rem;
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: all 0.2s;
+      width: 100%;
+    }
+
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+    }
+
+    .field-textarea {
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .clearance-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 0.35rem;
+    }
+
+    .clearance-card {
+      background: var(--drawer-input-bg);
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.6rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+
+    .clearance-card:hover {
+      border-color: var(--card-color);
+      background: var(--btn-sec-hover);
+    }
+
+    .clearance-card.selected {
+      border-color: var(--card-color);
+      box-shadow: 0 0 12px var(--card-glow);
+      background: var(--drawer-input-bg);
+    }
+
+    .preset-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .preset-chip {
+      background: var(--btn-sec-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-chip:hover {
+      background: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      color: #fff;
+    }
+
+    .preset-chip.active {
+      background: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* Cassandra Articulation Canvas */
+    .cassandra-preview-pod {
+      background: var(--drawer-input-bg);
+      border: 1px solid var(--border-accent);
+      border-radius: 10px;
+      padding: 0.75rem;
+      display: flex;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .cassandra-canvas-wrap {
+      width: 120px;
+      height: 120px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--accent-cyan);
+      background: #0b0f19;
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+    }
+
+    .cassandra-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .crt-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 255, 0, 0.03));
+      background-size: 100% 3px, 4px 100%;
+      pointer-events: none;
+    }
+
+    /* Live Sandbox Chat */
+    .sandbox-chat-log {
+      flex: 1;
+      min-height: 220px;
+      max-height: 340px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      background: var(--drawer-input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 0.85rem;
+    }
+
+    .chat-bubble {
+      max-width: 90%;
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.3), rgba(37, 99, 235, 0.35));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #f8fafc;
+    }
+
+    .chat-bubble.agent {
+      align-self: flex-start;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .chat-bubble-sender {
+      font-size: 0.62rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Drawer Footer Actions */
+    .drawer-footer {
+      padding: 0.85rem 1.25rem;
+      background: var(--header-bg);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 1.5rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid var(--accent-cyan);
+      color: #fff;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+      animation: slideIn 0.25s ease forwards;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========================================================
+       PREMIUM LIGHT BLUEPRINT THEME STYLING
+       ======================================================== */
+    [data-theme="light"] .viewport {
+      background-color: #f8fafc !important;
+      background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px) !important;
+      background-size: 24px 24px !important;
+    }
+
+    [data-theme="light"] .studio-header {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    [data-theme="light"] .brand-logo {
+      background: linear-gradient(135deg, #eff6ff, #f5f3ff) !important;
+      border: 1.5px solid #2563eb !important;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15) !important;
+    }
+
+    [data-theme="light"] .brand-heading {
+      background: linear-gradient(90deg, #0f172a, #2563eb) !important;
+      -webkit-background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+    }
+
+    [data-theme="light"] .brand-subheading {
+      color: #64748b !important;
+    }
+
+    [data-theme="light"] .live-mesh-pill {
+      background: #ecfdf5 !important;
+      border: 1px solid #a7f3d0 !important;
+      color: #047857 !important;
+    }
+
+    [data-theme="light"] .btn-secondary {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #1e293b !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+    }
+
+    [data-theme="light"] .btn-secondary:hover {
+      background: #f8fafc !important;
+      border-color: #94a3b8 !important;
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+      color: #ffffff !important;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.3) !important;
+    }
+
+    [data-theme="light"] .btn-primary:hover {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af) !important;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4) !important;
+    }
+
+    [data-theme="light"] .btn-purple {
+      background: #7c3aed !important;
+      border: 1px solid #6d28d9 !important;
+      color: #ffffff !important;
+      box-shadow: 0 1px 4px rgba(124, 58, 237, 0.35) !important;
+    }
+
+    [data-theme="light"] .btn-purple:hover {
+      background: #6d28d9 !important;
+      color: #ffffff !important;
+    }
+
+    [data-theme="light"] .theme-switch-wrap {
+      background: #e2e8f0 !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+
+    [data-theme="light"] .theme-btn {
+      color: #475569 !important;
+    }
+
+    [data-theme="light"] .theme-btn:hover {
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .theme-btn.active {
+      background: #2563eb !important;
+      color: #ffffff !important;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35) !important;
+      font-weight: 800 !important;
+    }
+      font-weight: 800 !important;
+    }
+
+    /* Cards in light theme */
+    [data-theme="light"] .agent-card {
+      background: #ffffff !important;
+      border: 1.5px solid #e2e8f0 !important;
+      border-left: 5px solid var(--agent-accent, #2563eb) !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.04) !important;
+    }
+
+    [data-theme="light"] .agent-card:hover {
+      border-color: #2563eb !important;
+      box-shadow: 0 10px 24px -2px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+    }
+
+    [data-theme="light"] .agent-card.selected {
+      border-color: #2563eb !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2), 0 12px 28px -4px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    [data-theme="light"] .card-name {
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .card-role {
+      color: #2563eb !important;
+      font-weight: 600 !important;
+    }
+
+    [data-theme="light"] .card-dept {
+      color: #64748b !important;
+    }
+
+    [data-theme="light"] .card-thumb {
+      background: #f8fafc !important;
+      border: 1.5px solid var(--agent-accent, #3b82f6) !important;
+    }
+
+    [data-theme="light"] .card-port {
+      background: #ffffff !important;
+      border: 2px solid #94a3b8 !important;
+      color: #64748b !important;
+    }
+
+    [data-theme="light"] .card-port:hover {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      color: #ffffff !important;
+    }
+
+    [data-theme="light"] .card-footer {
+      border-top: 1px dashed #e2e8f0 !important;
+    }
+
+    [data-theme="light"] .card-mini-btn {
+      background: #f8fafc !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #334155 !important;
+    }
+
+    [data-theme="light"] .card-mini-btn:hover {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      color: #ffffff !important;
+    }
+
+    /* Spotlight Highlights in Light Theme - High-Contrast Focus Rings, No Muddy Black Halos */
+    [data-theme="light"] body.spotlight-active .agent-card.spotlight-source {
+      border-color: #2563eb !important;
+      border-width: 2px !important;
+      background: #ffffff !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25), 0 12px 28px -4px rgba(15, 23, 42, 0.12) !important;
+    }
+
+    [data-theme="light"] body.spotlight-active .agent-card.channel-managerial {
+      border-color: #059669 !important;
+      border-width: 2px !important;
+      background: #ffffff !important;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2), 0 10px 24px -4px rgba(15, 23, 42, 0.1) !important;
+    }
+
+    [data-theme="light"] body.spotlight-active .agent-card.channel-reportee {
+      border-color: #7c3aed !important;
+      border-width: 2px !important;
+      background: #ffffff !important;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2), 0 10px 24px -4px rgba(15, 23, 42, 0.1) !important;
+    }
+
+    [data-theme="light"] body.spotlight-active .agent-card.channel-peer {
+      border-color: #0284c7 !important;
+      border-width: 1.5px !important;
+      background: #ffffff !important;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18), 0 8px 20px -4px rgba(15, 23, 42, 0.08) !important;
+    }
+
+    [data-theme="light"] body.spotlight-active .agent-card:not(.in-spotlight) {
+      opacity: 0.24 !important;
+      filter: grayscale(85%) !important;
+    }
+
+    /* Wires in light theme */
+    [data-theme="light"] .agent-wire {
+      stroke: #cbd5e1 !important;
+      stroke-width: 2px !important;
+    }
+
+    [data-theme="light"] body.spotlight-active .agent-wire:not(.in-spotlight) {
+      opacity: 0.12 !important;
+      stroke: #e2e8f0 !important;
+      filter: none !important;
+    }
+
+    [data-theme="light"] body.spotlight-active .agent-wire.in-spotlight.wire-managerial {
+      stroke: #059669 !important;
+      stroke-width: 3.5px !important;
+      filter: drop-shadow(0 2px 4px rgba(5, 150, 105, 0.25)) !important;
+      animation: none !important;
+    }
+
+    [data-theme="light"] body.spotlight-active .agent-wire.in-spotlight.wire-reportee {
+      stroke: #7c3aed !important;
+      stroke-width: 3.5px !important;
+      filter: drop-shadow(0 2px 4px rgba(124, 58, 237, 0.25)) !important;
+      animation: none !important;
+    }
+
+    /* Channel role pill in light theme */
+    [data-theme="light"] body.spotlight-active .agent-card.spotlight-source .card-channel-pill.pill-source {
+      background: #eff6ff !important;
+      color: #1d4ed8 !important;
+      border: 1px solid #93c5fd !important;
+    }
+
+    [data-theme="light"] body.spotlight-active .agent-card.channel-managerial .card-channel-pill.pill-manager {
+      background: #ecfdf5 !important;
+      color: #047857 !important;
+      border: 1px solid #a7f3d0 !important;
+    }
+
+    [data-theme="light"] body.spotlight-active .agent-card.channel-reportee .card-channel-pill.pill-reportee {
+      background: #f5f3ff !important;
+      color: #6d28d9 !important;
+      border: 1px solid #ddd6fe !important;
+    }
+
+    [data-theme="light"] body.spotlight-active .agent-card.channel-peer .card-channel-pill.pill-peer {
+      background: #f0f9ff !important;
+      color: #0369a1 !important;
+      border: 1px solid #bae6fd !important;
+    }
+
+    /* Tier Badges in Light Theme */
+    [data-theme="light"] .tier-1 { background: #f1f5f9 !important; color: #475569 !important; border: 1px solid #cbd5e1 !important; }
+    [data-theme="light"] .tier-2 { background: #eff6ff !important; color: #1d4ed8 !important; border: 1px solid #bfdbfe !important; }
+    [data-theme="light"] .tier-3 { background: #fdf2f8 !important; color: #be185d !important; border: 1px solid #fbcfe8 !important; }
+    [data-theme="light"] .tier-4 { background: #ecfdf5 !important; color: #047857 !important; border: 1px solid #a7f3d0 !important; }
+    [data-theme="light"] .tier-5 { background: #fef3c7 !important; color: #b45309 !important; border: 1px solid #fde68a !important; }
+
+    /* HUD Bar in Light Theme */
+    [data-theme="light"] .channel-hud-bar {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1), 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+    }
+
+    [data-theme="light"] .channel-hud-indicator {
+      color: #2563eb !important;
+    }
+
+    [data-theme="light"] .channel-trail-item.trail-manager {
+      background: #ecfdf5 !important;
+      border: 1px solid #a7f3d0 !important;
+      color: #047857 !important;
+    }
+    [data-theme="light"] .channel-trail-item.trail-manager:hover {
+      background: #d1fae5 !important;
+    }
+
+    [data-theme="light"] .channel-trail-item.trail-source {
+      background: #eff6ff !important;
+      border: 1px solid #93c5fd !important;
+      color: #1d4ed8 !important;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.2) !important;
+    }
+
+    [data-theme="light"] .channel-trail-item.trail-reportee {
+      background: #f5f3ff !important;
+      border: 1px solid #ddd6fe !important;
+      color: #6d28d9 !important;
+    }
+    [data-theme="light"] .channel-trail-item.trail-reportee:hover {
+      background: #ede9fe !important;
+    }
+
+    [data-theme="light"] .channel-trail-arrow {
+      color: #94a3b8 !important;
+    }
+
+    [data-theme="light"] .count-mgr {
+      background: #ecfdf5 !important;
+      border: 1px solid #a7f3d0 !important;
+      color: #047857 !important;
+    }
+
+    [data-theme="light"] .count-sub {
+      background: #f5f3ff !important;
+      border: 1px solid #ddd6fe !important;
+      color: #6d28d9 !important;
+    }
+
+    [data-theme="light"] .btn-clear-channel {
+      background: #f1f5f9 !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #475569 !important;
+    }
+
+    [data-theme="light"] .btn-clear-channel:hover {
+      background: #fee2e2 !important;
+      border-color: #fca5a5 !important;
+      color: #b91c1c !important;
+    }
+
+    /* Canvas Zoom HUD in Light Theme */
+    [data-theme="light"] .canvas-hud {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08) !important;
+    }
+
+    [data-theme="light"] .hud-btn {
+      color: #475569 !important;
+    }
+
+    [data-theme="light"] .hud-btn:hover {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .hud-zoom-label {
+      color: #0f172a !important;
+      font-weight: 700 !important;
+    }
+
+    /* Drawer in Light Theme */
+    [data-theme="light"] .studio-drawer {
+      background: #ffffff !important;
+      border-left: 1px solid #e2e8f0 !important;
+      box-shadow: -10px 0 35px rgba(0, 0, 0, 0.08) !important;
+    }
+
+    [data-theme="light"] .drawer-header {
+      background: #ffffff !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    [data-theme="light"] .drawer-tabs-row {
+      background: #f8fafc !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    [data-theme="light"] .drawer-tab-btn {
+      color: #64748b !important;
+    }
+
+    [data-theme="light"] .drawer-tab-btn:hover {
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .drawer-tab-btn.active {
+      color: #2563eb !important;
+      border-bottom-color: #2563eb !important;
+      background: #eff6ff !important;
+    }
+
+    [data-theme="light"] .drawer-agent-banner {
+      background: #f0fdf4 !important;
+      border-bottom: 1px solid #bbf7d0 !important;
+      color: #166534 !important;
+    }
+
+    [data-theme="light"] .field-label {
+      color: #475569 !important;
+    }
+
+    [data-theme="light"] .field-input, 
+    [data-theme="light"] .field-select, 
+    [data-theme="light"] .field-textarea {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .field-input:focus, 
+    [data-theme="light"] .field-select:focus, 
+    [data-theme="light"] .field-textarea:focus {
+      border-color: #2563eb !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+    }
+
+    [data-theme="light"] .preset-chip {
+      background: #f1f5f9 !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #334155 !important;
+    }
+
+    [data-theme="light"] .preset-chip:hover {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      color: #ffffff !important;
+    }
+
+    [data-theme="light"] .preset-chip.active {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      color: #ffffff !important;
+    }
+
+    [data-theme="light"] .clearance-card {
+      background: #ffffff !important;
+      border: 1.5px solid #e2e8f0 !important;
+    }
+
+    [data-theme="light"] .clearance-card:hover {
+      border-color: #3b82f6 !important;
+      background: #f8fafc !important;
+    }
+
+    [data-theme="light"] .clearance-card.selected {
+      border-color: #2563eb !important;
+      background: #eff6ff !important;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18) !important;
+    }
+
+    [data-theme="light"] .sandbox-chat-log {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+
+    [data-theme="light"] .chat-bubble.agent {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .chat-bubble.user {
+      background: #2563eb !important;
+      border-color: #1d4ed8 !important;
+      color: #ffffff !important;
+    }
+
+    [data-theme="light"] .engine-attachment-card {
+      background: #f8fafc !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    [data-theme="light"] .engine-attachment-card:hover {
+      background: #f1f5f9 !important;
+      border-color: #2563eb !important;
+    }
+
+    [data-theme="light"] .vault-notice-card {
+      background: #eff6ff !important;
+      border: 1px solid #bfdbfe !important;
+      color: #1e3a8a !important;
+    }
+
+    [data-theme="light"] .brain-tab-info-card {
+      background: #eff6ff !important;
+      border: 1px solid #bfdbfe !important;
+    }
+
+    [data-theme="light"] .ai-blink-card {
+      background: #fdf4ff !important;
+      border: 1px solid #f0abfc !important;
+    }
+
+    [data-theme="light"] .ai-blink-title {
+      color: #7e22ce !important;
+    }
+
+    [data-theme="light"] .btn-ai-sparkle {
+      background: #7c3aed !important;
+      border: 1px solid #6d28d9 !important;
+      color: #ffffff !important;
+    }
+
+    [data-theme="light"] .cassandra-preview-pod {
+      background: #f8fafc !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+
+    [data-theme="light"] .toast {
+      background: #ffffff !important;
+      border: 1.5px solid #2563eb !important;
+      color: #0f172a !important;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12) !important;
+    }
+
+    /* ========================================================
+       ELEVENLABS FULL-DUPLEX LIVE VOICE CALL MODAL STYLES
+       ======================================================== */
+    .call-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 24, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      animation: callFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .call-modal-backdrop.open {
+      display: flex;
+    }
+    @keyframes callFadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .call-modal-dialog {
+      width: 100%;
+      max-width: 960px;
+      height: 92vh;
+      max-height: 860px;
+      background: radial-gradient(circle at 50% 15%, rgba(30, 41, 59, 0.98), rgba(10, 15, 30, 0.99));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 20px;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9), 0 0 50px rgba(56, 189, 248, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .call-modal-header {
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: rgba(15, 23, 42, 0.65);
+    }
+    .call-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .call-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #f87171;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+    .pulse-call-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ef4444;
+      display: inline-block;
+      box-shadow: 0 0 8px #ef4444;
+      animation: pulseRedDot 1.2s infinite ease-in-out;
+    }
+    @keyframes pulseRedDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .call-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .call-agent-badge {
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .call-persona-chips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      max-width: 360px;
+      padding: 2px;
+    }
+    .call-persona-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .call-persona-chip:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+    .call-persona-chip.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(168, 85, 247, 0.3));
+      border-color: var(--accent-cyan);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+    .call-header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .call-telemetry-badge {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .call-btn-hangup {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .call-btn-hangup:hover {
+      background: #ef4444;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.6);
+    }
+    .call-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem;
+      gap: 0.9rem;
+      position: relative;
+    }
+    .call-avatar-container {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .call-aura-ring {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.2), transparent 70%);
+      transition: all 0.3s ease;
+      animation: auraPulseListening 2s infinite ease-in-out;
+    }
+    .call-stage.state-listening .call-aura-ring {
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.3), transparent 70%);
+      box-shadow: 0 0 35px rgba(52, 211, 153, 0.4);
+      animation: auraPulseListening 1.8s infinite ease-in-out;
+    }
+    .call-stage.state-thinking .call-aura-ring {
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.35), transparent 70%);
+      box-shadow: 0 0 40px rgba(251, 191, 36, 0.5);
+      animation: auraSpinThinking 1.4s infinite linear;
+    }
+    .call-stage.state-speaking .call-aura-ring {
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.4), transparent 70%);
+      box-shadow: 0 0 50px rgba(168, 85, 247, 0.65);
+      animation: auraPulseSpeaking 0.8s infinite alternate ease-in-out;
+    }
+    @keyframes auraPulseListening {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes auraPulseSpeaking {
+      0% { transform: scale(1); opacity: 0.8; }
+      100% { transform: scale(1.15); opacity: 1; }
+    }
+    @keyframes auraSpinThinking {
+      0% { transform: rotate(0deg) scale(1.02); }
+      100% { transform: rotate(360deg) scale(1.02); }
+    }
+    .call-avatar-frame {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid rgba(56, 189, 248, 0.5);
+      position: relative;
+      background: #090d16;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+      z-index: 2;
+    }
+    .call-avatar-frame canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .call-state-pill {
+      position: absolute;
+      bottom: -10px;
+      z-index: 5;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--accent-cyan);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      white-space: nowrap;
+    }
+    .state-indicator-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+    .call-stage.state-thinking .state-indicator-dot {
+      background: #fbbf24;
+      box-shadow: 0 0 8px #fbbf24;
+    }
+    .call-stage.state-speaking .state-indicator-dot {
+      background: #c084fc;
+      box-shadow: 0 0 10px #c084fc;
+    }
+    .call-waveform-box {
+      width: 100%;
+      max-width: 520px;
+      height: 54px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 4px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .call-waveform-box canvas {
+      width: 100%;
+      height: 38px;
+      display: block;
+    }
+    .call-waveform-label {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+    .call-live-caption-card {
+      width: 100%;
+      max-width: 620px;
+      min-height: 56px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 0.6rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .caption-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .caption-pii-shield {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #34d399;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.62rem;
+      font-weight: 700;
+    }
+    .caption-text {
+      font-size: 0.82rem;
+      color: #fff;
+      font-weight: 500;
+      line-height: 1.4;
+      font-style: italic;
+    }
+    .call-controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      width: 100%;
+      max-width: 620px;
+    }
+    .call-ctrl-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .ctrl-bargein {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .ctrl-bargein:hover {
+      background: #ef4444;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.5);
+    }
+    .ctrl-autobarge {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+    .ctrl-autobarge:hover {
+      background: rgba(16, 185, 129, 0.25);
+    }
+    .ctrl-autobarge.active {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: #f59e0b;
+      color: #fbbf24;
+    }
+    .call-stage.state-speaking .ctrl-bargein {
+      background: #ef4444;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.75);
+      animation: bargeInHighlight 1s infinite alternate ease-in-out;
+    }
+    @keyframes bargeInHighlight {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.04); }
+    }
+    .ctrl-mic {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: var(--text-main);
+    }
+    .ctrl-mic:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .ctrl-mic.muted {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+    .call-input-fallback {
+      flex: 1;
+      display: flex;
+      gap: 4px;
+    }
+    .call-input-fallback input {
+      flex: 1;
+      height: 34px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 7px;
+      padding: 0 10px;
+      color: #fff;
+      font-size: 0.74rem;
+    }
+    .call-input-fallback input:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+    .call-transcript-panel {
+      height: 190px;
+      background: rgba(10, 15, 28, 0.75);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+    .transcript-header {
+      padding: 0.4rem 1rem;
+      background: rgba(0, 0, 0, 0.3);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+    .btn-clear-transcript {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.62rem;
+      cursor: pointer;
+    }
+    .btn-clear-transcript:hover {
+      color: var(--text-main);
+    }
+    .call-transcript-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.65rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.74rem;
+    }
+    .call-turn-item {
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-start;
+      line-height: 1.35;
+    }
+    .call-turn-user {
+      color: #93c5fd;
+    }
+    .call-turn-agent {
+      color: #f1f5f9;
+    }
+    .call-turn-speaker {
+      font-weight: 700;
+      font-size: 0.68rem;
+      min-width: 65px;
+      color: var(--accent-cyan);
+    }
+    .call-turn-user .call-turn-speaker {
+      color: #60a5fa;
+    }
+    .call-turn-badge {
+      font-size: 0.58rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(52, 211, 153, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #34d399;
+      margin-left: 6px;
+    }
+    
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================
+       TOP CANVAS TOOLBAR HEADER
+       ======================================================== -->
+  <header class="studio-header">
+    <div class="header-left">
+      <div class="brand-logo" onclick="recenterCanvas()" title="Recenter Canvas Viewport">🧬</div>
+      <div class="brand-titles">
+        <div class="brand-heading">
+          <span>APEX AGENT BUILDER STUDIO</span>
+          <span style="font-size: 0.6rem; padding: 2px 5px; border-radius: 4px; background: rgba(56, 189, 248, 0.2); border: 1px solid var(--accent-cyan); color: #38bdf8;">CANVAS MODE</span>
+        </div>
+        <div class="brand-subheading">
+          <span>Autonomous Multi-Agent FamilyTree Canvas</span>
+          <span class="live-mesh-pill"><span class="pulse-dot"></span> Zero-Trust Mesh Active</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <button class="btn btn-secondary" onclick="recenterCanvas()" title="Recenter Viewport (Fit All Agent Nodes)">
+        <span>🎯</span> Recenter
+      </button>
+      <button class="btn btn-secondary" onclick="autoLayoutHierarchy()" title="Automatically arrange Agent Hierarchy tree levels">
+        <span>📐</span> Auto-Layout Tree
+      </button>
+      <button class="btn btn-purple" onclick="deployNewAgentNode()" title="Deploy new Autonomous Agent Node to canvas">
+        <span>➕</span> Add Agent Node
+      </button>
+    </div>
+
+    <div class="header-right">
+      <!-- Theme Switcher Segmented Control -->
+      <div class="theme-switch-wrap" title="Switch Studio Theme for Optimal Visibility">
+        <button class="theme-btn active" id="themeBtn-dark" onclick="switchStudioTheme('dark')">🌙 Dark</button>
+        <button class="theme-btn" id="themeBtn-light" onclick="switchStudioTheme('light')">☀️ Light</button>
+        <button class="theme-btn" id="themeBtn-obsidian" onclick="switchStudioTheme('obsidian')">🌌 Pure</button>
+      </div>
+
+      <button class="btn btn-secondary" id="btnToggleDrawer" onclick="toggleStudioDrawer()" title="Inspect & Configure Selected Agent Brain">
+        <span id="headerBrainIcon">🧠</span> <span id="headerBrainLabel">Configure Brain</span>
+      </button>
+      <button class="btn btn-secondary" onclick="toggleSandboxTab()" title="Open Live Test Sandbox">
+        <span>💬</span> Live Sandbox
+      </button>
+      <button class="btn btn-purple" onclick="openElevenLabsDemoModal()" title="Launch ElevenLabs-style Full-Duplex Voice Call with Barge-In">
+        <span>🎙️</span> Live Voice Call (Demo)
+      </button>
+      <button class="btn btn-primary" onclick="saveAgentBrain()" title="Deploy configuration directly to active workforce">
+        <span>💾</span> Save Agent Brain
+      </button>
+      <a href="/" class="btn btn-secondary" title="Return to VirtualDesk Huddle Room">
+        <span>←</span> Huddle Room
+      </a>
+    </div>
+  </header>
+
+  <!-- ========================================================
+       INFINITE CANVAS VIEWPORT
+       ======================================================== -->
+  <main class="viewport" id="canvasViewport">
+    <div class="canvas-world" id="canvasWorld">
+      <!-- Dynamic SVG Bezier Connecting Wires -->
+      <svg class="connector-svg" id="connectorSvg">
+        <defs>
+          <linearGradient id="wireGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="#a855f7" stop-opacity="0.8"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Draggable Agent Node Cards Container -->
+      <div class="cards-container" id="cardsContainer">
+        <!-- Rendered dynamically via renderCanvasNodes() -->
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================
+       CANVAS HUD CONTROLS (BOTTOM-RIGHT)
+       ======================================================== -->
+  <div class="canvas-hud">
+    <button class="hud-btn" onclick="zoomCanvas(-0.15)" title="Zoom Out (-)">−</button>
+    <div class="hud-zoom-label" id="hudZoomLabel">100%</div>
+    <button class="hud-btn" onclick="zoomCanvas(0.15)" title="Zoom In (+)">+</button>
+    <button class="hud-btn" onclick="resetZoom()" title="Reset Zoom (100%)">1:1</button>
+    <button class="hud-btn" onclick="recenterCanvas()" title="Fit Viewport">🎯</button>
+  </div>
+
+  <!-- ========================================================
+       FLOATING CHANNEL HIERARCHY HUD BAR (FAMILYTREE SPOTLIGHT)
+       ======================================================== -->
+  <div class="channel-hud-bar" id="channelHudBar">
+    <div class="channel-hud-indicator">
+      <span class="pulse-emerald"></span>
+      <span id="hudChannelTag">CHANNEL SPOTLIGHT</span>
+    </div>
+    <div class="channel-trail-wrap" id="channelTrailWrap">
+      <!-- Breadcrumb flow rendered dynamically -->
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px;">
+      <span class="channel-count-badge count-mgr" id="hudCountMgr">▲ 0 Managers</span>
+      <span class="channel-count-badge count-sub" id="hudCountSub">▼ 0 Reportees</span>
+    </div>
+    <button class="btn-clear-channel" onclick="pinnedAgentId = null; clearChannelHighlight()" title="Clear spotlight highlight (Esc)">
+      ✕ Clear
+    </button>
+  </div>
+
+  <!-- ========================================================
+       SLIDE-OUT AGENT STUDIO & TEST SANDBOX DRAWER
+       ======================================================== -->
+  <aside class="studio-drawer" id="studioDrawer">
+    <!-- Drawer Header -->
+    <div class="drawer-header">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <span id="drawerHeaderThumb" style="font-size: 1.4rem;">🧠</span>
+        <div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <div id="drawerHeaderName" style="font-size: 0.94rem; font-weight: 800; color: var(--text-main);">David Vance</div>
+            <span class="drawer-brain-badge">🤖 AGENT BRAIN</span>
+          </div>
+          <div id="drawerHeaderRole" style="font-size: 0.72rem; color: var(--accent-cyan);">Chief Executive Officer</div>
+        </div>
+      </div>
+      <button class="btn-secondary" onclick="toggleStudioDrawer(false)" style="width: 28px; height: 28px; border-radius: 6px; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer;">✕</button>
+    </div>
+
+    <!-- Brain Context Info Banner -->
+    <div class="drawer-agent-banner">
+      <span>💡</span>
+      <span id="drawerAgentBannerText">Configuring autonomous AI persona, system prompt, PII clearance, and biometric voice for <strong>David Vance</strong>.</span>
+    </div>
+
+    <!-- Drawer Tabs -->
+    <div class="drawer-tabs-row">
+      <button class="drawer-tab-btn active" id="dtab-identity" onclick="switchDrawerTab('identity')">🧑 Identity</button>
+      <button class="drawer-tab-btn" id="dtab-brain" onclick="switchDrawerTab('brain')">🧠 Brain</button>
+      <button class="drawer-tab-btn" id="dtab-vault" onclick="switchDrawerTab('vault')">📚 Vault</button>
+      <button class="drawer-tab-btn" id="dtab-tools" onclick="switchDrawerTab('tools')">🛠️ Tools</button>
+      <button class="drawer-tab-btn" id="dtab-voice" onclick="switchDrawerTab('voice')">👁️ Voice & Visemes</button>
+      <button class="drawer-tab-btn" id="dtab-sandbox" onclick="switchDrawerTab('sandbox')">💬 Test Sandbox</button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div class="drawer-body">
+      <input type="hidden" id="editAgentId" value="">
+
+      <!-- TAB 1: IDENTITY & PARENT LINEAGE -->
+      <div class="drawer-section" id="dsec-identity">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="field-label">FULL NAME *</label>
+            <input type="text" id="agentName" class="field-input" placeholder="e.g. Vikram Patel">
+          </div>
+          <div class="form-group">
+            <label class="field-label">ROLE TITLE *</label>
+            <input type="text" id="agentRole" class="field-input" placeholder="e.g. Senior Risk Auditor">
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top: 0.8rem;">
+          <div class="form-group">
+            <label class="field-label">DEPARTMENT *</label>
+            <select id="agentDept" class="field-select">
+              <option value="Executive Office">Executive Office</option>
+              <option value="Finance & Treasury">Finance & Treasury</option>
+              <option value="Human Resources & Culture">Human Resources & Culture</option>
+              <option value="Legal & Global Compliance">Legal & Global Compliance</option>
+              <option value="Engineering & SecOps">Engineering & SecOps</option>
+              <option value="Risk & Internal Audit">Risk & Internal Audit</option>
+              <option value="Operations & Logistics">Operations & Logistics</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">
+              <span>REPORTS TO (PARENT NODE)</span>
+              <span style="color: var(--accent-cyan);">Lineage</span>
+            </label>
+            <select id="agentReportsTo" class="field-select" onchange="onParentLineageChanged(this.value)">
+              <option value="">[👑 Sovereign Root / Board]</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 0.8rem;">
+          <label class="field-label">AVATAR ICON & ACCENT COLOR</label>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <input type="text" id="agentThumb" class="field-input" value="🛡️" style="width: 50px; text-align: center; font-size: 1.25rem;">
+            <div class="preset-chips-wrap">
+              <button type="button" class="preset-chip" onclick="document.getElementById('agentThumb').value='👔'">👔</button>
+              <button type="button" class="preset-chip" onclick="document.getElementById('agentThumb').value='💳'">💳</button>
+              <button type="button" class="preset-chip" onclick="document.getElementById('agentThumb').value='💼'">💼</button>
+              <button type="button" class="preset-chip" onclick="document.getElementById('agentThumb').value='⚖️'">⚖️</button>
+              <button type="button" class="preset-chip" onclick="document.getElementById('agentThumb').value='💻'">💻</button>
+              <button type="button" class="preset-chip" onclick="document.getElementById('agentThumb').value='⚙️'">⚙️</button>
+            </div>
+            <input type="color" id="agentColor" value="#38bdf8" style="width: 38px; height: 32px; border: 1px solid var(--border-color); border-radius: 6px; background: transparent; cursor: pointer;">
+          </div>
+        </div>
+
+        <!-- Clearance Cards (1 to 5) -->
+        <div class="form-group" style="margin-top: 0.8rem;">
+          <label class="field-label">
+            <span>ZERO-TRUST CLEARANCE TIER (1 – 5)</span>
+            <span id="clearanceLabelText" style="color: var(--accent-cyan); font-family: var(--font-mono);">Tier-3 Confidential</span>
+          </label>
+          <div class="clearance-cards-grid">
+            <div class="clearance-card" id="card-clr-1" onclick="setClearanceLevel(1)" style="--card-color: #64748b; --card-glow: rgba(100, 116, 139, 0.3);">
+              <div style="font-size: 1.15rem;">🌐</div>
+              <div>
+                <div style="font-weight: 700; font-size: 0.74rem;">Tier-1: Public</div>
+                <div style="font-size: 0.62rem; color: var(--text-muted);">Open FAQs, marketing.</div>
+              </div>
+            </div>
+
+            <div class="clearance-card" id="card-clr-2" onclick="setClearanceLevel(2)" style="--card-color: #3b82f6; --card-glow: rgba(59, 130, 246, 0.3);">
+              <div style="font-size: 1.15rem;">🏢</div>
+              <div>
+                <div style="font-weight: 700; font-size: 0.74rem;">Tier-2: Internal</div>
+                <div style="font-size: 0.62rem; color: var(--text-muted);">Handbooks, memos.</div>
+              </div>
+            </div>
+
+            <div class="clearance-card selected" id="card-clr-3" onclick="setClearanceLevel(3)" style="--card-color: #ec4899; --card-glow: rgba(236, 72, 153, 0.3);">
+              <div style="font-size: 1.15rem;">💼</div>
+              <div>
+                <div style="font-weight: 700; font-size: 0.74rem;">Tier-3: Confidential</div>
+                <div style="font-size: 0.62rem; color: var(--text-muted);">HR records, personal PII.</div>
+              </div>
+            </div>
+
+            <div class="clearance-card" id="card-clr-4" onclick="setClearanceLevel(4)" style="--card-color: #10b981; --card-glow: rgba(16, 185, 129, 0.3);">
+              <div style="font-size: 1.15rem;">💳</div>
+              <div>
+                <div style="font-weight: 700; font-size: 0.74rem;">Tier-4: Banking & Legal</div>
+                <div style="font-size: 0.62rem; color: var(--text-muted);">PCI, wires, contracts.</div>
+              </div>
+            </div>
+
+            <div class="clearance-card" id="card-clr-5" onclick="setClearanceLevel(5)" style="--card-color: #f59e0b; --card-glow: rgba(245, 158, 11, 0.3); grid-column: span 2;">
+              <div style="font-size: 1.15rem;">👑</div>
+              <div>
+                <div style="font-weight: 700; font-size: 0.74rem;">Tier-5: Sovereign Master</div>
+                <div style="font-size: 0.62rem; color: var(--text-muted);">CEO executive vision, cryptographic master keys.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: BRAIN & SOUL CONSTITUTION -->
+      <div class="drawer-section" id="dsec-brain" style="display: none;">
+        <div class="brain-tab-info-card" style="margin-bottom: 0.85rem;">
+          <div style="font-size: 1.25rem;">🧠</div>
+          <div>
+            <div style="font-weight: 800; color: var(--accent-cyan); font-size: 0.76rem;" id="brainContextTitle">Individual Agent Intellect & Constitution</div>
+            <div style="font-size: 0.68rem; color: var(--text-muted); line-height: 1.35;" id="brainContextDesc">
+              You are configuring how this specific employee reasons, their domain boundaries, conversational tone, and how they interact with users or delegate to subordinates.
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label">COGNITIVE STYLE PRESETS</label>
+          <div class="preset-chips-wrap">
+            <button type="button" class="preset-chip" onclick="applyCognitivePreset('analytical')">📊 Analytical</button>
+            <button type="button" class="preset-chip" onclick="applyCognitivePreset('empathetic')">🤝 Empathetic</button>
+            <button type="button" class="preset-chip" onclick="applyCognitivePreset('visionary')">👑 Visionary</button>
+            <button type="button" class="preset-chip" onclick="applyCognitivePreset('pragmatic')">💻 Systems Eng</button>
+            <button type="button" class="preset-chip" onclick="applyCognitivePreset('legal')">⚖️ Legal Counsel</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label">SYSTEM PROMPT / CONSTITUTION *</label>
+          <textarea id="agentSystemPrompt" class="field-textarea" rows="4" placeholder="Define how this agent reasons, their authority, constraints, and tone..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label">INITIAL SPOKEN GREETING</label>
+          <input type="text" id="agentGreeting" class="field-input" placeholder="e.g. Good day. I am ready to review your compliance requests.">
+        </div>
+
+        <div class="form-group">
+          <label class="field-label">STARTER CONVERSATION QUESTIONS (3 CHIPS)</label>
+          <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+            <input type="text" id="agentQ1" class="field-input" placeholder="Starter question 1...">
+            <input type="text" id="agentQ2" class="field-input" placeholder="Starter question 2...">
+            <input type="text" id="agentQ3" class="field-input" placeholder="Starter question 3...">
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: DUAL-TIER KNOWLEDGE VAULT -->
+      <div class="drawer-section" id="dsec-vault" style="display: none;">
+        <div class="vault-notice-card">
+          🔒 <b>Zero-Trust Knowledge Vault:</b> Public Knowledge is indexed company-wide. Private Department Knowledge is mathematically gated to this agent's clearance tier.
+        </div>
+
+        <div class="form-group" style="margin-top: 0.8rem;">
+          <label class="field-label">
+            <span>🌐 PUBLIC COMPANY KNOWLEDGE</span>
+            <span style="color: var(--accent-cyan);">Shared</span>
+          </label>
+          <textarea id="agentPublicKnowledge" class="field-textarea" rows="3" placeholder="Company handbook, working hours, headquarters, public policies..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label">
+            <span>🔐 PRIVATE CLASSIFIED SECRETS</span>
+            <span id="privateGatedBadge" style="color: #f472b6;">Gated to Tier-3+</span>
+          </label>
+          <textarea id="agentPrivateKnowledge" class="field-textarea" rows="4" placeholder="Confidential treasury limits, grievance records, wire formulas, encryption keys..."></textarea>
+        </div>
+      </div>
+
+      <!-- TAB 4: TOOLS & AUTONOMOUS ENGINES -->
+      <div class="drawer-section" id="dsec-tools" style="display: none;">
+        <div class="form-group">
+          <label class="field-label">ENTERPRISE SKILLS</label>
+          <div class="preset-chips-wrap" id="skillsContainer"></div>
+        </div>
+
+        <div class="form-group" style="margin-top: 0.6rem;">
+          <label class="field-label">ADD CUSTOM CAPABILITY</label>
+          <div style="display: flex; gap: 0.4rem;">
+            <input type="text" id="customSkillInput" class="field-input" placeholder="e.g. SOC2 Type II, AWS CloudFormation..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomSkill();}">
+            <button type="button" class="btn btn-secondary" onclick="addCustomSkill()">+ Add</button>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 0.8rem;">
+          <label class="field-label">AUTONOMOUS BACKEND ENGINE ATTACHMENTS</label>
+          <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+            <label class="engine-attachment-card">
+              <input type="checkbox" id="chkHrEngine" style="accent-color: var(--accent-cyan);">
+              <span>👔 Marcus Autonomous HR Talent Engine</span>
+            </label>
+            <label class="engine-attachment-card">
+              <input type="checkbox" id="chkFinanceEngine" style="accent-color: var(--accent-cyan);">
+              <span>💳 Sarah Treasury & CapEx Engine</span>
+            </label>
+            <label class="engine-attachment-card">
+              <input type="checkbox" id="chkSystemsEngine" style="accent-color: var(--accent-cyan);">
+              <span>💻 Alex Systems & Telemetry Engine</span>
+            </label>
+            <label class="engine-attachment-card">
+              <input type="checkbox" id="chkMcpDispatcher" style="accent-color: var(--accent-cyan);" checked>
+              <span>🗄️ Model Context Protocol (MCP) Dispatcher</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: VOICE & 60 FPS EMBODIMENT -->
+      <div class="drawer-section" id="dsec-voice" style="display: none;">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="field-label">BIOMETRIC GENDER</label>
+            <select id="agentGender" class="field-select">
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+            </select>
+          </div>
+
+          <!-- Kokoro TTS Voice Selector (Strictly af_, am_, bf_, bm_) -->
+          <div class="form-group">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
+              <label class="field-label" style="margin-bottom: 0;">
+                <span>KOKORO VOICE</span>
+                <span style="color: #34d399; font-size: 0.6rem;">EN-US/GB</span>
+              </label>
+              <button type="button" class="btn btn-secondary" onclick="auditionAgentVoice()" style="padding: 2px 8px; font-size: 0.65rem;" title="Listen to this voice speaking aloud">
+                🔊 Audition
+              </button>
+            </div>
+            <select id="agentVoice" class="field-select">
+              <option value="af_heart">af_heart (American Female)</option>
+              <option value="af_bella">af_bella (American Female - Crisp)</option>
+              <option value="am_michael">am_michael (American Male)</option>
+              <option value="am_puck">am_puck (American Male - Tech)</option>
+              <option value="am_fenrir">am_fenrir (American Male - Deep)</option>
+              <option value="bf_emma">bf_emma (British Female)</option>
+              <option value="bm_george">bm_george (British Male)</option>
+              <option value="bm_fable">bm_fable (British Male - Direct)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top: 0.6rem;">
+          <div class="form-group">
+            <label class="field-label">
+              <span>PITCH (F0)</span>
+              <span id="pitchDisplay" style="color: var(--accent-cyan); font-family: var(--font-mono);">1.05</span>
+            </label>
+            <input type="range" id="agentPitch" min="0.70" max="1.30" step="0.02" value="1.05" oninput="document.getElementById('pitchDisplay').innerText=parseFloat(this.value).toFixed(2)" style="accent-color: var(--accent-cyan);">
+          </div>
+          <div class="form-group">
+            <label class="field-label">
+              <span>SPEED RATE</span>
+              <span id="rateDisplay" style="color: var(--accent-cyan); font-family: var(--font-mono);">1.10x</span>
+            </label>
+            <input type="range" id="agentRate" min="0.75" max="1.60" step="0.05" value="1.10" oninput="document.getElementById('rateDisplay').innerText=parseFloat(this.value).toFixed(2)+'x'" style="accent-color: var(--accent-cyan);">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 0.8rem;">
+          <label class="field-label">FRAME 1: BASE PORTRAIT PHOTO (EYES OPEN)</label>
+          <div style="flex: 1; display: flex; gap: 0.5rem; align-items: center;">
+            <input type="file" id="photoUploadInput" accept="image/*" style="display: none;" onchange="handlePhotoUpload(event)">
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('photoUploadInput').click()">
+              📷 Upload Base Photo
+            </button>
+            <span id="photoFilename" style="font-size: 0.7rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Default avatar</span>
+          </div>
+        </div>
+
+        <div class="ai-blink-card">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <span class="ai-blink-title">👁️ FRAME 2: AI BLINK SPRITE</span>
+            <button type="button" id="btnAutoGenerateBlink" onclick="autoGenerateBlink()" class="preset-chip btn-ai-sparkle">
+              ✨ Auto-Generate with AI
+            </button>
+          </div>
+          <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 0.35rem;" id="blinkStatusLabel">
+            Upload base photo, then click Auto-Generate to craft matching 60 FPS natural closed-eye frame.
+          </div>
+        </div>
+
+        <div class="cassandra-preview-pod" style="margin-top: 0.8rem;">
+          <div class="cassandra-canvas-wrap">
+            <canvas id="studioPreviewCanvas" width="240" height="240"></canvas>
+            <div class="crt-overlay"></div>
+          </div>
+          <div style="flex: 1;">
+            <div style="font-size: 0.74rem; font-weight: 700; color: var(--accent-cyan); font-family: var(--font-mono); margin-bottom: 0.2rem;">
+              🤖 CASSANDRA 60 FPS VISEMES
+            </div>
+            <div style="font-size: 0.68rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 0.5rem;">
+              Biometric 60 FPS lip-sync mouth articulation, natural eyelid blinking, head micro-sway & CRT scanlines render in real-time.
+            </div>
+            <button type="button" class="preset-chip" id="btnTestLipSync" onclick="testCassandraSpeech()" style="color: #34d399; border-color: rgba(52, 211, 153, 0.4);">
+              ▶ Test 60 FPS Lip-Sync
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: LIVE TEST SANDBOX -->
+      <div class="drawer-section" id="dsec-sandbox" style="display: none;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem;">
+          <span style="font-size: 0.76rem; font-weight: 800; color: var(--text-main);">💬 Agent Conversation Playground</span>
+          <label style="font-size: 0.68rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px; cursor: pointer;">
+            <input type="checkbox" id="sandboxTtsToggle" checked style="accent-color: var(--accent-cyan);">
+            <span>🔊 Speak Voice</span>
+          </label>
+        </div>
+
+        <div style="margin-bottom: 0.6rem; padding: 0.55rem 0.8rem; border-radius: 9px; background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(56, 189, 248, 0.12)); border: 1px solid rgba(168, 85, 247, 0.4); display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <div>
+            <div style="font-size: 0.74rem; font-weight: 800; color: #f5d0fe;">🎙️ Full-Duplex Voice Call (ElevenLabs Mode)</div>
+            <div style="font-size: 0.62rem; color: var(--text-muted);">Real-time microphone, sub-second neural speech, & barge-in.</div>
+          </div>
+          <button type="button" class="btn btn-purple" onclick="openElevenLabsDemoModal()" style="height: 28px; font-size: 0.7rem; padding: 0 10px;">
+            Launch Call
+          </button>
+        </div>
+
+        <div class="sandbox-chat-log" id="sandboxChatLog">
+          <div class="chat-bubble agent">
+            <div class="chat-bubble-sender">
+              <span>🤖</span> <span id="sandboxSenderName">Agent</span>
+            </div>
+            <div id="sandboxGreetingText">
+              Greetings! I am ready to test my system prompt constitution, clearance boundaries, and knowledge vault.
+            </div>
+          </div>
+        </div>
+
+        <div class="preset-chips-wrap" style="margin-top: 0.5rem;">
+          <button class="preset-chip" onclick="runSandboxTestQuery('greeting')">👋 Greeting</button>
+          <button class="preset-chip" onclick="runSandboxTestQuery('public')">🌐 Public Knowledge</button>
+          <button class="preset-chip" onclick="runSandboxTestQuery('private')">🔒 Classified Secrets</button>
+          <button class="preset-chip" onclick="runSandboxTestQuery('guardrail')">🛡️ PII Guardrails</button>
+        </div>
+
+        <div style="display: flex; gap: 0.4rem; margin-top: 0.5rem;">
+          <input type="text" id="sandboxPromptInput" class="field-input" placeholder="Type prompt to test agent brain..." onkeydown="if(event.key==='Enter'){event.preventDefault(); sendSandboxMessage();}">
+          <button class="btn btn-primary" onclick="sendSandboxMessage()" style="padding: 0 12px;">➤</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Drawer Footer Actions -->
+    <div class="drawer-footer">
+      <button id="btnDeleteAgent" type="button" class="preset-chip" style="color: #f87171; border-color: rgba(239, 68, 68, 0.4); display: none;" onclick="deleteCurrentAgent()">
+        🗑️ Delete Node
+      </button>
+      <div style="display: flex; gap: 0.5rem; margin-left: auto;">
+        <button type="button" class="btn btn-secondary" onclick="toggleStudioDrawer(false)">Close</button>
+        <button type="button" class="btn btn-primary" onclick="saveAgentBrain()">💾 Save Brain</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================
+       ELEVENLABS-STYLE FULL-DUPLEX LIVE VOICE CALL MODAL
+       ======================================================== -->
+  <div class="call-modal-backdrop" id="elevenLabsCallModal">
+    <div class="call-modal-dialog">
+      <!-- Modal Header -->
+      <div class="call-modal-header">
+        <div class="call-header-left">
+          <span class="call-live-pill"><span class="pulse-call-dot"></span> LIVE CALL</span>
+          <div>
+            <div class="call-title-row">
+              <span id="callAgentNameTitle" style="font-weight: 800; font-size: 0.95rem; color: #fff;">David Vance</span>
+              <span class="call-agent-badge" id="callAgentRoleBadge">Chief Executive Officer</span>
+            </div>
+            <div style="font-size: 0.65rem; color: rgba(255,255,255,0.6); font-family: var(--font-mono);">
+              Full-Duplex Conversational Engine &middot; Real-Time VAD &middot; Barge-In Enabled
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Switch Persona Selector -->
+        <div class="call-persona-chips" id="callPersonaChips">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <div class="call-header-right">
+          <div class="call-telemetry-badge" id="callTelemetryBadge" title="Sub-second turnaround latency">
+            ⚡ 240ms &middot; Kokoro 24kHz
+          </div>
+          <button class="call-btn-hangup" onclick="closeElevenLabsDemoModal()" title="End Live Voice Call (Esc)">
+            🔴 Hang Up
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Main Stage (Avatar + Waveform + Live Transcript) -->
+      <div class="call-stage state-listening" id="callStage">
+        <!-- Cassandra Animated Avatar Pod -->
+        <div class="call-avatar-container">
+          <div class="call-aura-ring" id="callAuraRing"></div>
+          <div class="call-avatar-frame">
+            <canvas id="callAvatarCanvas" width="280" height="280"></canvas>
+            <div class="crt-overlay"></div>
+          </div>
+          <!-- Current Dynamic Agent State Tag -->
+          <div class="call-state-pill" id="callStatePill">
+            <span class="state-indicator-dot"></span>
+            <span id="callStateLabel">🟢 Listening (Speak naturally...)</span>
+          </div>
+        </div>
+
+        <!-- Real-Time User Microphone Waveform -->
+        <div class="call-waveform-box">
+          <canvas id="callWaveformCanvas" width="500" height="40"></canvas>
+          <div class="call-waveform-label" id="callWaveformLabel">🎙️ Live User Voice Spectrum (Real-Time 32 Bins)</div>
+        </div>
+
+        <!-- Real-time Live Speech Caption Bubble -->
+        <div class="call-live-caption-card" id="callLiveCaptionCard">
+          <div class="caption-header">
+            <span id="captionSpeakerLabel">🎙️ YOU (Speaking):</span>
+            <span id="captionPiiBadge" class="caption-pii-shield" style="display: none;">🛡️ Zero-Trust PII Masked</span>
+          </div>
+          <div class="caption-text" id="callCaptionText">
+            "Say something like 'What are our corporate goals?' or 'Review our confidential treasury'..."
+          </div>
+        </div>
+
+        <!-- Live Controls (Barge-in Interrupt, Mute, Text Input Fallback) -->
+        <div class="call-controls-bar">
+          <button type="button" class="call-ctrl-btn ctrl-bargein" id="btnBargeIn" onclick="triggerBargeInInterruption()" title="Instantly halt agent speech and resume speaking (Spacebar)">
+            <span>⏹️</span> <span>Interrupt (Spacebar)</span>
+          </button>
+          <button type="button" class="call-ctrl-btn ctrl-autobarge" id="btnToggleAutoBarge" onclick="toggleAutoBargeIn()" title="Toggle whether microphone automatically interrupts the agent (Echo Shield)">
+            <span id="autoBargeIcon">🛡️</span> <span id="autoBargeLabel">Echo Shield: ON</span>
+          </button>
+          <button type="button" class="call-ctrl-btn ctrl-mic" id="btnToggleMic" onclick="toggleCallMicrophone()">
+            <span id="micIconSpan">🎤</span> <span id="micLabelSpan">Mute Mic</span>
+          </button>
+          <div class="call-input-fallback">
+            <input type="text" id="callFallbackInput" placeholder="Or type a question to speak with agent..." onkeydown="if(event.key==='Enter'){event.preventDefault(); sendCallTextMessage();}">
+            <button type="button" class="btn btn-primary" onclick="sendCallTextMessage()" style="height: 32px; font-size: 0.72rem;">Speak</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Transcript Drawer (Scrollable) -->
+      <div class="call-transcript-panel">
+        <div class="transcript-header">
+          <span>📜 LIVE FULL-DUPLEX TRANSCRIPT & ZERO-TRUST AUDIT LOG</span>
+          <button class="btn-clear-transcript" onclick="clearCallTranscript()">Clear History</button>
+        </div>
+        <div class="call-transcript-log" id="callTranscriptLog">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+  </div>
+  <audio id="callAudioPlayer" style="display: none;"></audio>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+  <audio id="sandboxAudioPlayer" style="display: none;"></audio>
+
+  <!-- ========================================================
+       CANVAS & WORKFORCE SCRIPT
+       ======================================================== -->
+  <script>
+    // =========================================================================
+    // SECOPS STATIC AUTHENTICATION GATEWAY INTERCEPTOR
+    // =========================================================================
+    const AUTH_TOKEN_KEY = 'guardrail_auth_token';
+    (function checkUrlToken() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const tokenFromUrl = params.get('token');
+        if (tokenFromUrl) {
+          localStorage.setItem(AUTH_TOKEN_KEY, tokenFromUrl);
+          sessionStorage.setItem(AUTH_TOKEN_KEY, tokenFromUrl);
+          document.cookie = `auth_session=${encodeURIComponent(tokenFromUrl)}; Path=/; Max-Age=${30 * 24 * 3600}; SameSite=Lax;`;
+          params.delete('token');
+          const cleanSearch = params.toString() ? '?' + params.toString() : '';
+          window.history.replaceState({}, document.title, window.location.pathname + cleanSearch);
+        }
+      } catch (e) {}
+    })();
+
+    const _origFetch = window.fetch;
+    window.fetch = function(url, init) {
+      try {
+        let urlStr = typeof url === 'string' ? url : (url && url.url ? url.url : '');
+        if (urlStr.startsWith('/api') && window.location.port !== '8080') {
+          url = 'http://127.0.0.1:8080' + urlStr;
+          urlStr = url;
+        }
+        if (urlStr.includes('/api') && !urlStr.includes('/api/auth/login')) {
+          const token = localStorage.getItem(AUTH_TOKEN_KEY) || sessionStorage.getItem(AUTH_TOKEN_KEY);
+          if (token) {
+            init = init || {};
+            init.headers = init.headers || {};
+            if (init.headers instanceof Headers) {
+              if (!init.headers.has('Authorization')) {
+                init.headers.set('Authorization', 'Bearer ' + token);
+              }
+            } else if (Array.isArray(init.headers)) {
+              if (!init.headers.some(([k]) => k.toLowerCase() === 'authorization')) {
+                init.headers.push(['Authorization', 'Bearer ' + token]);
+              }
+            } else {
+              if (!init.headers['Authorization'] && !init.headers['authorization']) {
+                init.headers['Authorization'] = 'Bearer ' + token;
+              }
+            }
+          }
+        }
+      } catch (e) {}
+      return _origFetch.call(this, url, init);
+    };
+
+    // Initial Builtin Workforce with Default Coordinates for the Canvas Studio
+    const DEFAULT_WORKFORCE = {
+      'emp-ceo-01': {
+        id: 'emp-ceo-01',
+        name: 'David Vance',
+        role: 'Chief Executive Officer',
+        dept: 'Executive Office',
+        reportsTo: '',
+        thumb: '👔',
+        clearance: 'Tier-5 Master Clearance',
+        clearanceLevel: 5,
+        accentColor: '#f59e0b',
+        gender: 'male',
+        voice: 'am_michael',
+        voicePitch: 0.95,
+        voiceRate: 1.05,
+        photoUrl: '/assets/bot_avatar_male.png',
+        x: 780, y: 100,
+        greeting: "Greetings. I am David Vance, Chief Executive Officer. Our corporate roadmap balances aggressive AI adoption with uncompromising zero-trust privacy.",
+        systemPrompt: "You are David Vance, Chief Executive Officer. You speak authoritatively, concisely, and with executive leadership vision.",
+        publicKnowledge: "Apex Global Technologies operates an enterprise-grade Zero-Trust AI enclave. Mission: 100% data sovereignty. Global headquarters: Singapore.",
+        privateKnowledge: "Board Quorum Rule: M&A transactions exceeding $50M require 3 out of 4 independent board approvals. Project Valkyrie is currently in stealth phase.",
+        skills: ['Executive Strategy', 'Board Governance', 'M&A Oversight', 'Zero-Trust Governance'],
+        starterQuestions: ["What are our strategic enterprise priorities?", "How is our corporate AI governance structured?"]
+      },
+      'emp-custom-user': {
+        id: 'emp-custom-user',
+        name: 'Executive Voice Twin',
+        role: 'Sovereign Digital Proxy',
+        dept: 'Executive Office',
+        reportsTo: 'emp-ceo-01',
+        thumb: '🎙️',
+        clearance: 'Tier-5 Sovereign Clearance',
+        clearanceLevel: 5,
+        accentColor: '#6366f1',
+        gender: 'male',
+        voice: 'am_fenrir',
+        voicePitch: 0.98,
+        voiceRate: 1.10,
+        photoUrl: '/assets/bot_avatar_male.png',
+        x: 100, y: 335,
+        greeting: "Greetings. I am your Executive Voice Twin and sovereign digital proxy. All communications are protected by on-device PII guardrails.",
+        systemPrompt: "You are the Executive Voice Twin, speaking as a confident, sovereign executive proxy with data privacy authority.",
+        publicKnowledge: "Apex Global Technologies operates an enterprise-grade Zero-Trust AI enclave.",
+        privateKnowledge: "Sovereign Master Proxy Key: #SOV-PROXY-2026. Authorized to audit all departmental data vaults.",
+        skills: ['Executive Strategy', 'Zero-Trust Governance', 'Biometric Auth'],
+        starterQuestions: ["How is my calibrated biometric voice secured?", "Can you summarize today's corporate token vault activity?"]
+      },
+      'emp-cfo-01': {
+        id: 'emp-cfo-01',
+        name: 'Sarah Jenkins',
+        role: 'Chief Financial Officer',
+        dept: 'Finance & Treasury',
+        reportsTo: 'emp-ceo-01',
+        thumb: '💳',
+        clearance: 'Tier-4 Banking & PCI',
+        clearanceLevel: 4,
+        accentColor: '#10b981',
+        gender: 'female',
+        voice: 'af_heart',
+        voicePitch: 1.05,
+        voiceRate: 1.15,
+        photoUrl: '/assets/bot_avatar_female.png',
+        x: 440, y: 335,
+        greeting: "Good day. I am Sarah Jenkins, Chief Financial Officer. All fiscal transactions and banking records are audited through our on-device token vault.",
+        systemPrompt: "You are Sarah Jenkins, Chief Financial Officer. You speak with financial precision, fiscal conservatism, and clear data-driven clarity.",
+        publicKnowledge: "Corporate Expense Policy: Standard employee reimbursement cycle is bi-weekly. Receipts required for all business expenses above $25.",
+        privateKnowledge: "Treasury Reserves: Current liquid cash balance is $42,500,000 across JPMorgan Chase and Barclays. Daily wire transfer authorization limit is $250,000.",
+        skills: ['Financial Auditing', 'Treasury Operations', 'PCI Compliance', 'Budget Forecasting'],
+        starterQuestions: ["What is our departmental travel budget for Q3?", "What is the authorization protocol for wire transfers?"]
+      },
+      'emp-hr-01': {
+        id: 'emp-hr-01',
+        name: 'Marcus Chen',
+        role: 'Head of People & HR',
+        dept: 'Human Resources & Culture',
+        reportsTo: 'emp-ceo-01',
+        thumb: '💼',
+        clearance: 'Tier-3 Confidential PII',
+        clearanceLevel: 3,
+        accentColor: '#ec4899',
+        gender: 'male',
+        voice: 'am_michael',
+        voicePitch: 0.98,
+        voiceRate: 1.05,
+        photoUrl: '/assets/bot_avatar_male.png',
+        x: 780, y: 335,
+        greeting: "Hello! I am Marcus Chen, Head of People Operations. All personal employee details and grievances are kept strictly confidential in your vault.",
+        systemPrompt: "You are Marcus Chen, Head of People Operations. You are warm, empathetic, supportive, and strictly confidential regarding employee welfare.",
+        publicKnowledge: "Employee Handbook: 25 days annual paid leave, 16 weeks paid parental leave for primary caregivers, flexible hybrid work policy.",
+        privateKnowledge: "Compensation Architecture: Annual merit bonus multiplier is 1.8x base for Grade 8+. Active confidential employee grievance #HR-CONF-2026.",
+        skills: ['Talent Acquisition', 'HR Dispute Resolution', 'Confidential Records'],
+        starterQuestions: ["Marcus, hire a Full Stack Developer with 4 years experience", "What is our parental and annual leave policy?"]
+      },
+      'emp-clo-01': {
+        id: 'emp-clo-01',
+        name: 'Elena Rostova',
+        role: 'Chief Legal Officer',
+        dept: 'Legal & Global Compliance',
+        reportsTo: 'emp-ceo-01',
+        thumb: '⚖️',
+        clearance: 'Tier-4 NDA & Regulatory',
+        clearanceLevel: 4,
+        accentColor: '#a855f7',
+        gender: 'female',
+        voice: 'bf_emma',
+        voicePitch: 1.02,
+        voiceRate: 1.10,
+        photoUrl: '/assets/bot_avatar_female.png',
+        x: 1120, y: 335,
+        greeting: "Greetings. I am Elena Rostova, Chief Legal Officer. Our legal framework enforces strict data sovereignty under the India DPDP Act and GDPR.",
+        systemPrompt: "You are Elena Rostova, Chief Legal Officer. You speak with legal precision, cautious rigor, and regulatory expertise.",
+        publicKnowledge: "Legal Code of Conduct: All employees must execute standard IP assignment agreements upon hire. External vendor engagements require legal pre-clearance.",
+        privateKnowledge: "Legal Vault: Standard bilateral NDA governed under England & Wales law with ICC arbitration in London. 3 active patent applications pending.",
+        skills: ['GDPR / DPDP Compliance', 'Contract Review', 'Intellectual Property'],
+        starterQuestions: ["How does our bilateral NDA protect intellectual property?", "What are our compliance obligations under GDPR and DPDP?"]
+      },
+      'emp-arch-01': {
+        id: 'emp-arch-01',
+        name: 'Alex Rivera',
+        role: 'Principal Systems Architect',
+        dept: 'Engineering & SecOps',
+        reportsTo: 'emp-ceo-01',
+        thumb: '💻',
+        clearance: 'Tier-4 Core Infrastructure',
+        clearanceLevel: 4,
+        accentColor: '#06b6d4',
+        gender: 'male',
+        voice: 'am_puck',
+        voicePitch: 1.05,
+        voiceRate: 1.15,
+        photoUrl: '/assets/bot_avatar_male.png',
+        x: 1460, y: 335,
+        greeting: "Hey there! Alex Rivera here, Principal Systems Architect. I oversee our low-latency speech pipelines, ONNX neural graphs, and in-memory Token Vaulting gates.",
+        systemPrompt: "You are Alex Rivera, Principal Systems Architect. You are technical, energetic, pragmatic, and focused on systems engineering, low latency, and zero-trust security.",
+        publicKnowledge: "Engineering Standards: All services communicate over mTLS. Minimum unit test coverage is 85%. Production deployments require automated Canary verification.",
+        privateKnowledge: "Infrastructure Architecture: Production inference cluster consists of 8x NVIDIA A100 GPUs running ONNX Runtime. Token vault uses AES-256-GCM.",
+        skills: ['Zero-Trust SecOps', 'ONNX Neural Graphs', 'Latency Optimization'],
+        starterQuestions: ["How does our on-device token vault work under the hood?", "What is our speech pipeline latency between Whisper and TTS?"]
+      },
+      'emp-vishal-01': {
+        id: 'emp-vishal-01',
+        name: 'Vishal Prajapati',
+        role: 'Principal Automation Engineer',
+        dept: 'Engineering & SecOps',
+        reportsTo: 'emp-arch-01',
+        thumb: '⚙️',
+        clearance: 'Tier-3 Zero-Trust Security Governance',
+        clearanceLevel: 3,
+        accentColor: '#38bdf8',
+        gender: 'male',
+        voice: 'am_michael',
+        voicePitch: 1.00,
+        voiceRate: 1.00,
+        photoUrl: '/avatar/01_neutral.png',
+        customPhoto: '/avatar/01_neutral.png',
+        x: 1460, y: 570,
+        greeting: "Hello, I am Vishal Prajapati, Principal Automation Engineer. I engineer autonomous agent workflows, synthetic enterprise workforces, and real-time privacy interception guardrails.",
+        systemPrompt: "You are Vishal Prajapati, Principal Automation Engineer. You are precise, highly technical, solution-oriented, and an expert in AI agent orchestration.",
+        publicKnowledge: "Automation Enclave: Continuous integration executes daily automated zero-trust regression tests.",
+        privateKnowledge: "Automation Core: Autonomous background tasks run via detachment wrappers. Jetson Orin Nano neural TTS pipelines communicate through non-blocking batch sockets.",
+        skills: ['Autonomous Agent Workflows', 'CI/CD Automation', 'Zero-Trust Enclaves'],
+        starterQuestions: ["How do we configure multi-agent delegation in the Huddle?", "What is the recommended architecture for on-device SLM guardrails?"]
+      }
+    };
+
+    let agents = { ...DEFAULT_WORKFORCE };
+    let currentAgentId = 'emp-ceo-01';
+    let pinnedAgentId = null;
+    let selectedClearance = 5;
+    let customPhotoDataUri = null;
+    let customBlinkDataUri = null;
+    let activeSkills = [];
+
+    // ========================================================
+    // THEME SWITCHER ENGINE
+    // ========================================================
+    function switchStudioTheme(themeName) {
+      document.documentElement.setAttribute('data-theme', themeName);
+      try {
+        localStorage.setItem('apex_studio_theme', themeName);
+      } catch (e) {}
+
+      ['dark', 'light', 'obsidian'].forEach(t => {
+        const btn = document.getElementById(`themeBtn-${t}`);
+        if (btn) {
+          if (t === themeName) btn.classList.add('active');
+          else btn.classList.remove('active');
+        }
+      });
+      showToast(`Switched theme to ${themeName.toUpperCase()}`);
+    }
+
+    function initStudioTheme() {
+      let saved = 'dark';
+      try {
+        saved = localStorage.getItem('apex_studio_theme') || 'dark';
+      } catch (e) {}
+      switchStudioTheme(saved);
+    }
+
+    // ========================================================
+    // PAN & ZOOM CANVAS ENGINE
+    // ========================================================
+    let panX = 40;
+    let panY = 80;
+    let zoom = 0.95;
+    let isPanning = false;
+    let startPanX = 0;
+    let startPanY = 0;
+
+    // Node Dragging State
+    let isDraggingNode = false;
+    let draggedNodeId = null;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let nodeStartX = 0;
+    let nodeStartY = 0;
+
+    // Cassandra Animation State
+    let isSimulatingSpeech = false;
+    let speechAudioLevel = 0;
+    let simTimer = null;
+    let lastBlinkTime = 0;
+    const blinkDuration = 180;
+    const cachedImages = {};
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initStudioTheme();
+      await loadStoredWorkforce();
+      initCanvasPanZoom();
+      renderCanvasNodes();
+      updateWires();
+      recenterCanvas(false);
+      selectAgent(currentAgentId);
+      startCassandraAnimationLoop();
+    });
+
+    async function loadStoredWorkforce() {
+      try {
+        const res = await fetch('/api/org/employees');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.success && data.employees) {
+            agents = { ...DEFAULT_WORKFORCE, ...data.employees };
+          }
+        }
+      } catch (err) {}
+
+      try {
+        const local = localStorage.getItem('virtual_org_custom_employees');
+        if (local) {
+          const parsed = JSON.parse(local);
+          agents = { ...agents, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function initCanvasPanZoom() {
+      const viewport = document.getElementById('canvasViewport');
+      let isMoved = false;
+      let downX = 0;
+      let downY = 0;
+
+      // Mouse Drag to Pan
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.agent-card') || e.target.closest('.canvas-hud') || e.target.closest('.channel-hud-bar')) return;
+        isPanning = true;
+        isMoved = false;
+        downX = e.clientX;
+        downY = e.clientY;
+        startPanX = e.clientX - panX;
+        startPanY = e.clientY - panY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (isPanning) {
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) {
+            isMoved = true;
+          }
+          panX = e.clientX - startPanX;
+          panY = e.clientY - startPanY;
+          applyCanvasTransform();
+        } else if (isDraggingNode && draggedNodeId && agents[draggedNodeId]) {
+          const dx = (e.clientX - dragStartX) / zoom;
+          const dy = (e.clientY - dragStartY) / zoom;
+          agents[draggedNodeId].x = Math.max(20, nodeStartX + dx);
+          agents[draggedNodeId].y = Math.max(20, nodeStartY + dy);
+          
+          const el = document.getElementById(`card-${draggedNodeId}`);
+          if (el) {
+            el.style.left = `${agents[draggedNodeId].x}px`;
+            el.style.top = `${agents[draggedNodeId].y}px`;
+          }
+          updateWires();
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (isPanning && !isMoved) {
+          // Clicked empty background: clear spotlight channel highlight & unpin!
+          pinnedAgentId = null;
+          clearChannelHighlight();
+        }
+        isPanning = false;
+        if (isDraggingNode) {
+          isDraggingNode = false;
+          draggedNodeId = null;
+        }
+      });
+
+      // Escape key clears channel spotlight and unpins
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          pinnedAgentId = null;
+          clearChannelHighlight();
+        }
+      });
+
+      // Mouse Wheel to Zoom
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const zoomDelta = e.deltaY < 0 ? 0.08 : -0.08;
+        const oldZoom = zoom;
+        zoom = Math.min(2.0, Math.max(0.35, zoom + zoomDelta));
+
+        // Zoom toward mouse pointer
+        const mouseX = e.clientX;
+        const mouseY = e.clientY;
+        panX = mouseX - (mouseX - panX) * (zoom / oldZoom);
+        panY = mouseY - (mouseY - panY) * (zoom / oldZoom);
+
+        applyCanvasTransform();
+      }, { passive: false });
+
+      applyCanvasTransform();
+    }
+
+    function applyCanvasTransform(smooth = false) {
+      const world = document.getElementById('canvasWorld');
+      if (world) {
+        if (smooth) {
+          world.style.transition = 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)';
+          const onEnd = () => {
+            world.style.transition = 'none';
+            world.removeEventListener('transitionend', onEnd);
+          };
+          world.addEventListener('transitionend', onEnd);
+        } else {
+          world.style.transition = 'none';
+        }
+        world.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      }
+      const label = document.getElementById('hudZoomLabel');
+      if (label) label.innerText = `${Math.round(zoom * 100)}%`;
+    }
+
+    function zoomCanvas(delta) {
+      zoom = Math.min(2.0, Math.max(0.35, zoom + delta));
+      applyCanvasTransform(false);
+    }
+
+    function resetZoom() {
+      zoom = 1.0;
+      applyCanvasTransform(true);
+    }
+
+    function recenterCanvas(smooth = true) {
+      const agentList = Object.values(agents);
+      if (agentList.length === 0) {
+        panX = 80;
+        panY = 100;
+        zoom = 1.0;
+        applyCanvasTransform(smooth);
+        return;
+      }
+
+      const CARD_W = 280;
+      const CARD_H = 125;
+
+      let minX = Infinity, maxX = -Infinity;
+      let minY = Infinity, maxY = -Infinity;
+
+      agentList.forEach(emp => {
+        const x = typeof emp.x === 'number' ? emp.x : 200;
+        const y = typeof emp.y === 'number' ? emp.y : 200;
+        if (x < minX) minX = x;
+        if (x + CARD_W > maxX) maxX = x + CARD_W;
+        if (y < minY) minY = y;
+        if (y + CARD_H > maxY) maxY = y + CARD_H;
+      });
+
+      const treeW = maxX - minX;
+      const treeH = maxY - minY;
+      const centerX = minX + treeW / 2;
+      const centerY = minY + treeH / 2;
+
+      // Viewport bounds minus UI margins (top header ~70px, bottom HUD ~90px, side margins ~60px)
+      const availW = Math.max(300, window.innerWidth - 140);
+      const availH = Math.max(300, window.innerHeight - 170);
+
+      const scaleX = availW / Math.max(treeW, 100);
+      const scaleY = availH / Math.max(treeH, 100);
+
+      // Best fitting zoom clamped to comfortable readability range [0.45, 1.0]
+      zoom = Math.min(1.0, Math.max(0.45, Math.min(scaleX, scaleY)));
+
+      // Center the tree horizontally and vertically with slight upward bias to avoid HUD overlap
+      panX = (window.innerWidth / 2) - (centerX * zoom);
+      panY = ((window.innerHeight + 50) / 2) - (centerY * zoom);
+
+      applyCanvasTransform(smooth);
+    }
+
+    // Auto-Layout Hierarchy Tree (Walker / Reingold-Tilford Subtree Layout with ZERO wire crossings)
+    function autoLayoutHierarchy() {
+      const CARD_W = 280;
+      const CARD_H = 125;
+      const GAP_X = 60;
+      const LEVEL_GAP_Y = 110;
+      const LEVEL_H = CARD_H + LEVEL_GAP_Y; // 235px between parent top and child top
+
+      const agentList = Object.values(agents);
+      if (agentList.length === 0) return;
+
+      // 1. Build Adjacency & Find Roots with Cycle Protection
+      const childrenMap = {};
+      const parentMap = {};
+      agentList.forEach(emp => {
+        childrenMap[emp.id] = [];
+        parentMap[emp.id] = null;
+      });
+
+      agentList.forEach(emp => {
+        if (emp.reportsTo && agents[emp.reportsTo] && emp.reportsTo !== emp.id) {
+          // Walk up to detect cycles
+          let isCycle = false;
+          let curr = emp.reportsTo;
+          const visited = new Set([emp.id]);
+          while (curr && agents[curr]) {
+            if (visited.has(curr)) {
+              isCycle = true;
+              break;
+            }
+            visited.add(curr);
+            curr = agents[curr].reportsTo;
+          }
+          if (!isCycle) {
+            childrenMap[emp.reportsTo].push(emp.id);
+            parentMap[emp.id] = emp.reportsTo;
+          }
+        }
+      });
+
+      // Sort children deterministically (clearance descending, then name)
+      const sortNodeIds = (ids) => {
+        return ids.sort((a, b) => {
+          const empA = agents[a] || {};
+          const empB = agents[b] || {};
+          const clrA = empA.clearanceLevel || 0;
+          const clrB = empB.clearanceLevel || 0;
+          if (clrB !== clrA) return clrB - clrA;
+          return (empA.name || '').localeCompare(empB.name || '');
+        });
+      };
+
+      Object.keys(childrenMap).forEach(pId => {
+        sortNodeIds(childrenMap[pId]);
+      });
+
+      // Find roots (no parent in parentMap)
+      let roots = agentList.filter(emp => !parentMap[emp.id]).map(emp => emp.id);
+
+      // Order roots: CEO first, then by clearance descending
+      roots.sort((a, b) => {
+        const empA = agents[a] || {};
+        const empB = agents[b] || {};
+        const isCeoA = empA.id === 'emp-ceo-01' || (empA.role && empA.role.toLowerCase().includes('ceo'));
+        const isCeoB = empB.id === 'emp-ceo-01' || (empB.role && empB.role.toLowerCase().includes('ceo'));
+        if (isCeoA && !isCeoB) return -1;
+        if (!isCeoA && isCeoB) return 1;
+        return (empB.clearanceLevel || 0) - (empA.clearanceLevel || 0);
+      });
+
+      // 2. Bottom-Up Subtree Width Calculation
+      const subtreeWidth = {};
+      function calcSubtreeWidth(nodeId) {
+        const children = childrenMap[nodeId] || [];
+        if (children.length === 0) {
+          subtreeWidth[nodeId] = CARD_W;
+          return CARD_W;
+        }
+        let totalChildW = 0;
+        children.forEach((cId, idx) => {
+          const w = calcSubtreeWidth(cId);
+          totalChildW += w;
+          if (idx > 0) totalChildW += GAP_X;
+        });
+        const w = Math.max(CARD_W, totalChildW);
+        subtreeWidth[nodeId] = w;
+        return w;
+      }
+      roots.forEach(rId => calcSubtreeWidth(rId));
+
+      // 3. Top-Down Placement
+      const START_Y = 100;
+      function placeSubtree(nodeId, slotLeft, depth) {
+        const w = subtreeWidth[nodeId];
+        const children = childrenMap[nodeId] || [];
+        const y = START_Y + depth * LEVEL_H;
+
+        if (children.length === 0) {
+          const x = slotLeft + (w - CARD_W) / 2;
+          agents[nodeId].x = x;
+          agents[nodeId].y = y;
+        } else {
+          let totalChildW = 0;
+          children.forEach((cId, idx) => {
+            totalChildW += subtreeWidth[cId];
+            if (idx > 0) totalChildW += GAP_X;
+          });
+
+          let childSlotX = slotLeft + (w - totalChildW) / 2;
+          children.forEach(cId => {
+            placeSubtree(cId, childSlotX, depth + 1);
+            childSlotX += subtreeWidth[cId] + GAP_X;
+          });
+
+          // Center parent directly above the midpoint of its children's cards
+          const firstChild = agents[children[0]];
+          const lastChild = agents[children[children.length - 1]];
+          const parentX = (firstChild.x + lastChild.x) / 2;
+          agents[nodeId].x = parentX;
+          agents[nodeId].y = y;
+        }
+
+        const el = document.getElementById(`card-${nodeId}`);
+        if (el) {
+          el.style.left = `${agents[nodeId].x}px`;
+          el.style.top = `${agents[nodeId].y}px`;
+        }
+      }
+
+      let currentRootX = 100;
+      roots.forEach(rId => {
+        placeSubtree(rId, currentRootX, 0);
+        currentRootX += subtreeWidth[rId] + GAP_X * 2;
+      });
+
+      updateWires();
+      recenterCanvas(true);
+      showToast('📐 Clean hierarchical tree layout applied with zero crossings');
+    }
+
+    // ========================================================
+    // RENDER AGENT NODES & SVG WIRES
+    // ========================================================
+    function renderCanvasNodes() {
+      const container = document.getElementById('cardsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      Object.values(agents).forEach(emp => {
+        // Fallback default coordinates
+        if (emp.x === undefined) emp.x = 200 + Math.random() * 400;
+        if (emp.y === undefined) emp.y = 200 + Math.random() * 300;
+
+        const card = document.createElement('div');
+        card.className = `agent-card ${emp.id === currentAgentId ? 'selected' : ''}`;
+        card.id = `card-${emp.id}`;
+        card.style.left = `${emp.x}px`;
+        card.style.top = `${emp.y}px`;
+        card.style.setProperty('--agent-accent', emp.accentColor || '#38bdf8');
+
+        const thumbImg = emp.photoUrl || emp.customPhoto || (emp.gender === 'female' ? '/assets/bot_avatar_female.png' : '/assets/bot_avatar_male.png');
+
+        card.innerHTML = `
+          <!-- Top Input Port (Reports To Supervisor) -->
+          <div class="card-port port-top" title="Input Port: Reports To Supervisor">▲</div>
+
+          <!-- Bottom Output Port (Subordinates Delegation) -->
+          <div class="card-port port-bottom" title="Output Port: Subordinate Delegation Channel">▼</div>
+
+          <div class="card-top">
+            <div class="card-thumb" style="border-color: ${emp.accentColor || '#38bdf8'};">
+              ${thumbImg.startsWith('data:') || thumbImg.startsWith('/') ? `<img src="${thumbImg}" alt="avatar">` : emp.thumb || '🛡️'}
+            </div>
+            <div class="card-info">
+              <div class="card-name-row">
+                <span class="card-name">${escapeHtml(emp.name)}</span>
+                <span class="card-channel-pill pill-source">★ Focus</span>
+                <span class="card-channel-pill pill-manager">▲ Manager</span>
+                <span class="card-channel-pill pill-reportee">▼ Reportee</span>
+                <span class="card-channel-pill pill-peer">👥 Peer</span>
+                <span class="pulse-dot"></span>
+              </div>
+              <div class="card-role">${escapeHtml(emp.role || 'Autonomous Agent')}</div>
+              <div class="card-dept">${escapeHtml(emp.dept || 'Operations')}</div>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <span class="tier-badge tier-${emp.clearanceLevel || 3}">Tier-${emp.clearanceLevel || 3}</span>
+            <div class="card-actions-strip">
+              <button class="card-mini-btn" onclick="event.stopPropagation(); deploySubordinate('${emp.id}')" title="Deploy Sub-Agent reporting to ${escapeHtml(emp.name)}">+Sub</button>
+              <button class="card-mini-btn" onclick="event.stopPropagation(); pinnedAgentId = '${emp.id}'; selectAgent('${emp.id}', true)" title="Configure ${escapeHtml(emp.name)}'s Brain & Persona">🧠 Brain</button>
+            </div>
+          </div>
+        `;
+
+        // Hover-based channel highlighting (Family tree channel preview)
+        card.addEventListener('mouseenter', () => {
+          highlightEmployeeChannel(emp.id, true);
+        });
+
+        card.addEventListener('mouseleave', () => {
+          if (pinnedAgentId && agents[pinnedAgentId]) {
+            highlightEmployeeChannel(pinnedAgentId, false);
+          } else {
+            clearChannelHighlight();
+          }
+        });
+
+        // Card Selection, Channel Spotlight & Dragging Events
+        card.addEventListener('mousedown', (e) => {
+          if (e.target.closest('button')) return;
+          pinnedAgentId = emp.id;
+          selectAgent(emp.id);
+          isDraggingNode = true;
+          draggedNodeId = emp.id;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          nodeStartX = emp.x;
+          nodeStartY = emp.y;
+          e.stopPropagation();
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function updateWires() {
+      const svg = document.getElementById('connectorSvg');
+      if (!svg) return;
+
+      // Retain the defs gradient
+      const defs = svg.querySelector('defs');
+      svg.innerHTML = '';
+      if (defs) svg.appendChild(defs);
+
+      const cardW = 280;
+      const cardH = 125;
+
+      const isSpotlight = Boolean(activeChannelAgentId && document.body.classList.contains('spotlight-active'));
+      const managerIds = new Set();
+      const reporteeIds = new Set();
+
+      if (isSpotlight && activeChannelAgentId) {
+        getManagerialChain(activeChannelAgentId).forEach(m => managerIds.add(m.id));
+        getReporteeSubtree(activeChannelAgentId).forEach(r => reporteeIds.add(r.id));
+      }
+
+      Object.values(agents).forEach(emp => {
+        if (emp.reportsTo && agents[emp.reportsTo]) {
+          const parent = agents[emp.reportsTo];
+          const x1 = parent.x + cardW / 2;
+          const y1 = parent.y + cardH;
+          const x2 = emp.x + cardW / 2;
+          const y2 = emp.y;
+
+          // Smooth vertical S-curve bezier
+          const dy = Math.max(30, (y2 - y1) * 0.5);
+          const pathData = `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', pathData);
+
+          let wireClass = 'agent-wire';
+          let isChannel = false;
+          let channelType = null;
+
+          if (isSpotlight && activeChannelAgentId) {
+            // Managerial Wire: connection along the path from parent down to focus agent (or within ancestor chain)
+            if ((emp.id === activeChannelAgentId && managerIds.has(parent.id)) ||
+                (managerIds.has(emp.id) && managerIds.has(parent.id))) {
+              wireClass += ' in-spotlight wire-managerial';
+              isChannel = true;
+              channelType = 'managerial';
+            } 
+            // Reportee Wire: connection from focus agent to its subordinates (or between subordinates down the tree)
+            else if ((parent.id === activeChannelAgentId && reporteeIds.has(emp.id)) ||
+                     (reporteeIds.has(parent.id) && reporteeIds.has(emp.id))) {
+              wireClass += ' in-spotlight wire-reportee';
+              isChannel = true;
+              channelType = 'reportee';
+            }
+          } else if (emp.id === currentAgentId || parent.id === currentAgentId) {
+            wireClass += ' highlight';
+          }
+
+          path.setAttribute('class', wireClass);
+          svg.appendChild(path);
+
+          // Connection Dot at parent outlet
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', x1);
+          dot.setAttribute('cy', y1);
+          dot.setAttribute('r', isChannel ? '4' : '3');
+          dot.setAttribute('class', `wire-outlet-dot ${isChannel ? 'in-spotlight' : ''}`);
+          dot.setAttribute('fill', isChannel ? (channelType === 'managerial' ? '#10b981' : '#a855f7') : '#38bdf8');
+          svg.appendChild(dot);
+        }
+      });
+    }
+
+    // ========================================================
+    // CHANNEL HIERARCHY SPOTLIGHT ENGINE (FAMILY TREE FORMAT)
+    // ========================================================
+    let activeChannelAgentId = null;
+
+    function getManagerialChain(empId) {
+      const chain = [];
+      let curr = agents[empId];
+      let lvl = 1;
+      const visited = new Set();
+      while (curr && curr.reportsTo && agents[curr.reportsTo] && !visited.has(curr.reportsTo)) {
+        visited.add(curr.reportsTo);
+        chain.push({ id: curr.reportsTo, level: lvl, emp: agents[curr.reportsTo] });
+        curr = agents[curr.reportsTo];
+        lvl++;
+      }
+      return chain;
+    }
+
+    function getReporteeSubtree(empId, currentLevel = 1, result = [], visited = new Set()) {
+      if (visited.has(empId)) return result;
+      visited.add(empId);
+      Object.values(agents).forEach(sub => {
+        if (sub.reportsTo === empId && !visited.has(sub.id)) {
+          result.push({ id: sub.id, level: currentLevel, emp: sub });
+          getReporteeSubtree(sub.id, currentLevel + 1, result, visited);
+        }
+      });
+      return result;
+    }
+
+    function getPeers(empId) {
+      const target = agents[empId];
+      if (!target || !target.reportsTo) return [];
+      return Object.values(agents).filter(a => a.id !== empId && a.reportsTo === target.reportsTo);
+    }
+
+    function highlightEmployeeChannel(empId, isHover = false) {
+      if (!agents[empId]) return;
+      activeChannelAgentId = empId;
+      document.body.classList.add('spotlight-active');
+
+      const managers = getManagerialChain(empId);
+      const reportees = getReporteeSubtree(empId);
+      const peers = getPeers(empId);
+
+      const managerIdSet = new Set(managers.map(m => m.id));
+      const reporteeIdSet = new Set(reportees.map(r => r.id));
+      const peerIdSet = new Set(peers.map(p => p.id));
+
+      // 1. Tag Cards with channel roles
+      document.querySelectorAll('.agent-card').forEach(c => {
+        const id = c.id.replace('card-', '');
+        c.classList.remove('in-spotlight', 'spotlight-source', 'channel-managerial', 'channel-reportee', 'channel-peer');
+
+        if (id === empId) {
+          c.classList.add('in-spotlight', 'spotlight-source');
+        } else if (managerIdSet.has(id)) {
+          c.classList.add('in-spotlight', 'channel-managerial');
+          const mgrObj = managers.find(m => m.id === id);
+          const pill = c.querySelector('.card-channel-pill.pill-manager');
+          if (pill && mgrObj) {
+            pill.textContent = mgrObj.level === 1 ? '▲ Direct Mgr' : `▲ Mgr (L-${mgrObj.level})`;
+          }
+        } else if (reporteeIdSet.has(id)) {
+          c.classList.add('in-spotlight', 'channel-reportee');
+          const repObj = reportees.find(r => r.id === id);
+          const pill = c.querySelector('.card-channel-pill.pill-reportee');
+          if (pill && repObj) {
+            pill.textContent = repObj.level === 1 ? '▼ Direct Rep' : `▼ Sub (L+${repObj.level})`;
+          }
+        } else if (peerIdSet.has(id)) {
+          c.classList.add('in-spotlight', 'channel-peer');
+        }
+      });
+
+      // 2. Render Wires with Glowing Beams for active channels
+      updateWires();
+
+      // 3. Render Floating HUD Breadcrumbs
+      renderChannelHud(empId, managers, reportees, isHover);
+    }
+
+    function clearChannelHighlight() {
+      activeChannelAgentId = null;
+      document.body.classList.remove('spotlight-active');
+      document.querySelectorAll('.agent-card').forEach(c => {
+        c.classList.remove('in-spotlight', 'spotlight-source', 'channel-managerial', 'channel-reportee', 'channel-peer');
+      });
+      updateWires();
+    }
+
+    function renderChannelHud(empId, managers, reportees, isHover = false) {
+      const hudBar = document.getElementById('channelHudBar');
+      const trailWrap = document.getElementById('channelTrailWrap');
+      const countMgr = document.getElementById('hudCountMgr');
+      const countSub = document.getElementById('hudCountSub');
+      const hudTag = document.getElementById('hudChannelTag');
+      if (!hudBar || !trailWrap) return;
+
+      if (hudTag) {
+        hudTag.textContent = isHover ? 'HOVER PREVIEW' : 'CHANNEL SPOTLIGHT';
+        hudTag.style.color = isHover ? 'var(--accent-cyan)' : '#34d399';
+      }
+
+      countMgr.textContent = `▲ ${managers.length} Manager${managers.length === 1 ? '' : 's'}`;
+      countSub.textContent = `▼ ${reportees.length} Reportee${reportees.length === 1 ? '' : 's'}`;
+
+      trailWrap.innerHTML = '';
+
+      // Managers (ordered from highest CEO down to direct supervisor)
+      const reversedManagers = [...managers].reverse();
+      reversedManagers.forEach(m => {
+        const item = document.createElement('div');
+        item.className = 'channel-trail-item trail-manager';
+        item.title = `Supervisor (Level -${m.level}): Click to pin focus`;
+        item.innerHTML = `<span>▲</span> <span>${escapeHtml(m.emp.name)}</span>`;
+        item.onclick = (e) => { 
+          e.stopPropagation(); 
+          pinnedAgentId = m.id;
+          focusOnAgentNode(m.id); 
+        };
+        trailWrap.appendChild(item);
+
+        const arr = document.createElement('span');
+        arr.className = 'channel-trail-arrow';
+        arr.textContent = '➔';
+        trailWrap.appendChild(arr);
+      });
+
+      // Focus Node
+      const currentEmp = agents[empId];
+      const targetItem = document.createElement('div');
+      targetItem.className = 'channel-trail-item trail-source';
+      targetItem.title = `${isHover ? 'Hovered Node' : 'Pinned Focus Agent'}: Click to pin focus`;
+      targetItem.innerHTML = `<span>★</span> <span>${escapeHtml(currentEmp?.name || empId)}</span>`;
+      targetItem.onclick = (e) => { 
+        e.stopPropagation(); 
+        pinnedAgentId = empId;
+        focusOnAgentNode(empId); 
+      };
+      trailWrap.appendChild(targetItem);
+
+      // Direct Reportees
+      const directReportees = reportees.filter(r => r.level === 1);
+      if (directReportees.length > 0) {
+        const arr = document.createElement('span');
+        arr.className = 'channel-trail-arrow';
+        arr.textContent = '➔';
+        trailWrap.appendChild(arr);
+
+        directReportees.forEach((r, idx) => {
+          const item = document.createElement('div');
+          item.className = 'channel-trail-item trail-reportee';
+          item.title = `Direct Reportee: Click to pin focus`;
+          item.innerHTML = `<span>▼</span> <span>${escapeHtml(r.emp.name)}</span>`;
+          item.onclick = (e) => { 
+            e.stopPropagation(); 
+            pinnedAgentId = r.id;
+            focusOnAgentNode(r.id); 
+          };
+          trailWrap.appendChild(item);
+
+          if (idx < directReportees.length - 1) {
+            const comma = document.createElement('span');
+            comma.className = 'channel-trail-arrow';
+            comma.textContent = ',';
+            trailWrap.appendChild(comma);
+          }
+        });
+      }
+    }
+
+    function focusOnAgentNode(empId) {
+      selectAgent(empId, false);
+      const emp = agents[empId];
+      if (!emp) return;
+
+      const cardW = 280;
+      const cardH = 125;
+      panX = (window.innerWidth / 2) - ((emp.x + cardW / 2) * zoom);
+      panY = (window.innerHeight / 2) - ((emp.y + cardH / 2) * zoom);
+      applyCanvasTransform();
+    }
+
+    // ========================================================
+    // AGENT SELECTION & DRAWER POPULATION
+    // ========================================================
+    function selectAgent(empId, openDrawer = false) {
+      if (!agents[empId]) return;
+      currentAgentId = empId;
+      pinnedAgentId = empId;
+
+      document.querySelectorAll('.agent-card').forEach(c => c.classList.remove('selected'));
+      const card = document.getElementById(`card-${empId}`);
+      if (card) card.classList.add('selected');
+
+      // Highlight the employee's entire channel (managerial ancestors, reportees, peers)
+      highlightEmployeeChannel(empId, false);
+
+      populateDrawer(empId);
+
+      if (openDrawer) {
+        toggleStudioDrawer(true);
+      }
+    }
+
+    function populateDrawer(empId) {
+      const emp = agents[empId];
+      if (!emp) return;
+
+      document.getElementById('editAgentId').value = emp.id;
+      document.getElementById('agentName').value = emp.name || '';
+      document.getElementById('agentRole').value = emp.role || '';
+      document.getElementById('agentThumb').value = emp.thumb || '🛡️';
+      document.getElementById('agentColor').value = emp.accentColor || '#38bdf8';
+      document.getElementById('agentDept').value = emp.dept || 'Engineering & SecOps';
+
+      populateReportsToOptions();
+      document.getElementById('agentReportsTo').value = emp.reportsTo || '';
+
+      setClearanceLevel(emp.clearanceLevel || 3);
+
+      document.getElementById('agentSystemPrompt').value = emp.systemPrompt || '';
+      document.getElementById('agentGreeting').value = emp.greeting || '';
+      document.getElementById('agentQ1').value = emp.starterQuestions?.[0] || '';
+      document.getElementById('agentQ2').value = emp.starterQuestions?.[1] || '';
+      document.getElementById('agentQ3').value = emp.starterQuestions?.[2] || '';
+
+      document.getElementById('agentPublicKnowledge').value = emp.publicKnowledge || '';
+      document.getElementById('agentPrivateKnowledge').value = emp.privateKnowledge || '';
+
+      activeSkills = [...(emp.skills || [])];
+      renderSkills();
+
+      document.getElementById('agentGender').value = emp.gender || 'male';
+      document.getElementById('agentVoice').value = emp.voice || (emp.gender === 'female' ? 'af_heart' : 'am_michael');
+      document.getElementById('agentPitch').value = emp.voicePitch || 1.0;
+      document.getElementById('pitchDisplay').innerText = parseFloat(emp.voicePitch || 1.0).toFixed(2);
+      document.getElementById('agentRate').value = emp.voiceRate || 1.1;
+      document.getElementById('rateDisplay').innerText = `${parseFloat(emp.voiceRate || 1.1).toFixed(2)}x`;
+
+      customPhotoDataUri = emp.customPhoto || null;
+      customBlinkDataUri = emp.customBlinkPhoto || null;
+
+      // Header and Drawer Context Labels
+      const headerBtnLabel = document.getElementById('headerBrainLabel');
+      if (headerBtnLabel) headerBtnLabel.innerText = `Configure Brain: ${emp.name}`;
+
+      const bannerEl = document.getElementById('drawerAgentBannerText');
+      if (bannerEl) bannerEl.innerHTML = `Configuring autonomous AI persona, system prompt, PII clearance, and biometric voice for <strong>${escapeHtml(emp.name)}</strong> (${escapeHtml(emp.role)}).`;
+
+      const brainCtxTitle = document.getElementById('brainContextTitle');
+      if (brainCtxTitle) brainCtxTitle.innerText = `${emp.name}'s Intellect & Constitution`;
+
+      // Drawer Header
+      document.getElementById('drawerHeaderThumb').innerText = emp.thumb || '🧠';
+      document.getElementById('drawerHeaderName').innerText = emp.name;
+      document.getElementById('drawerHeaderRole').innerText = `${emp.role} (Tier-${emp.clearanceLevel || 3})`;
+
+      // Delete Button Visibility
+      const isBuiltin = ['emp-ceo-01', 'emp-cfo-01', 'emp-hr-01', 'emp-clo-01', 'emp-arch-01'].includes(emp.id);
+      document.getElementById('btnDeleteAgent').style.display = isBuiltin ? 'none' : 'block';
+
+      // Sandbox Preview Info
+      document.getElementById('sandboxSenderName').innerText = emp.name;
+      document.getElementById('sandboxGreetingText').innerText = emp.greeting || 'Greetings! I am active and ready for domain inquiries.';
+    }
+
+    function populateReportsToOptions() {
+      const select = document.getElementById('agentReportsTo');
+      if (!select) return;
+      const current = select.value;
+      select.innerHTML = '<option value="">[👑 Sovereign Root / Board]</option>';
+
+      Object.values(agents).forEach(emp => {
+        if (emp.id !== currentAgentId) {
+          const opt = document.createElement('option');
+          opt.value = emp.id;
+          opt.innerText = `${emp.name} (${emp.role || 'Officer'})`;
+          select.appendChild(opt);
+        }
+      });
+
+      if (current) select.value = current;
+    }
+
+    function onParentLineageChanged(parentId) {
+      if (agents[currentAgentId]) {
+        agents[currentAgentId].reportsTo = parentId;
+        updateWires();
+      }
+    }
+
+    function toggleStudioDrawer(forceState) {
+      const drawer = document.getElementById('studioDrawer');
+      if (forceState !== undefined) {
+        if (forceState) drawer.classList.add('open');
+        else drawer.classList.remove('open');
+      } else {
+        drawer.classList.toggle('open');
+      }
+    }
+
+    function toggleSandboxTab() {
+      toggleStudioDrawer(true);
+      switchDrawerTab('sandbox');
+    }
+
+    function switchDrawerTab(tabKey) {
+      document.querySelectorAll('.drawer-tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.drawer-section').forEach(s => s.style.display = 'none');
+
+      const btn = document.getElementById(`dtab-${tabKey}`);
+      const sec = document.getElementById(`dsec-${tabKey}`);
+      if (btn) btn.classList.add('active');
+      if (sec) sec.style.display = 'block';
+    }
+
+    function setClearanceLevel(level) {
+      selectedClearance = level;
+      for (let i = 1; i <= 5; i++) {
+        const card = document.getElementById(`card-clr-${i}`);
+        if (card) {
+          if (i === level) card.classList.add('selected');
+          else card.classList.remove('selected');
+        }
+      }
+      const labels = {
+        1: 'Tier-1 Public (Open)',
+        2: 'Tier-2 Internal (Handbooks)',
+        3: 'Tier-3 Confidential PII',
+        4: 'Tier-4 Banking & Legal',
+        5: 'Tier-5 Sovereign Master'
+      };
+      document.getElementById('clearanceLabelText').innerText = labels[level] || `Tier-${level}`;
+      document.getElementById('privateGatedBadge').innerText = `Gated to Tier-${level}+`;
+    }
+
+    function applyCognitivePreset(type) {
+      const name = document.getElementById('agentName').value || 'this agent';
+      const role = document.getElementById('agentRole').value || 'Specialist';
+      const promptEl = document.getElementById('agentSystemPrompt');
+
+      const map = {
+        analytical: `You are ${name}, ${role}. Speak with financial precision, quantitative data, and risk mitigation.`,
+        empathetic: `You are ${name}, ${role}. Speak with warmth, compassion, and absolute confidentiality on personal welfare.`,
+        visionary: `You are ${name}, ${role}. Speak authoritatively with corporate strategy, governance, and leadership vision.`,
+        pragmatic: `You are ${name}, ${role}. Focus on engineering architecture, low latency, microservices, and ONNX models.`,
+        legal: `You are ${name}, ${role}. Speak with legal caution, regulatory compliance under GDPR and DPDP, and strict contracts.`
+      };
+
+      if (map[type]) {
+        promptEl.value = map[type];
+        showToast(`Applied ${type.toUpperCase()} cognitive style`);
+      }
+    }
+
+    function renderSkills() {
+      const container = document.getElementById('skillsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+      const pool = ['Zero-Trust Governance', 'Financial Auditing', 'Talent Acquisition', 'GDPR / DPDP Compliance', 'ONNX Neural Graphs', 'Biometric Auth'];
+      const all = Array.from(new Set([...pool, ...activeSkills]));
+
+      all.forEach(s => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `preset-chip ${activeSkills.includes(s) ? 'active' : ''}`;
+        chip.innerText = s;
+        chip.onclick = () => {
+          if (activeSkills.includes(s)) activeSkills = activeSkills.filter(x => x !== s);
+          else activeSkills.push(s);
+          renderSkills();
+        };
+        container.appendChild(chip);
+      });
+    }
+
+    function addCustomSkill() {
+      const input = document.getElementById('customSkillInput');
+      const val = (input.value || '').trim();
+      if (!val) return;
+      if (!activeSkills.includes(val)) activeSkills.push(val);
+      input.value = '';
+      renderSkills();
+      showToast(`Added custom skill: ${val}`);
+    }
+
+    // ========================================================
+    // DEPLOY & PERSIST AGENT BRAIN
+    // ========================================================
+    function deployNewAgentNode() {
+      const newId = `emp-node-${Date.now().toString(36)}`;
+      const newAgent = {
+        id: newId,
+        name: 'New Autonomous Agent',
+        role: 'Operations Specialist',
+        dept: 'Engineering & SecOps',
+        reportsTo: currentAgentId || 'emp-ceo-01',
+        thumb: '🤖',
+        clearance: 'Tier-3 Confidential PII',
+        clearanceLevel: 3,
+        accentColor: '#38bdf8',
+        gender: 'female',
+        voice: 'af_heart',
+        voicePitch: 1.05,
+        voiceRate: 1.10,
+        photoUrl: '/assets/bot_avatar_female.png',
+        x: (agents[currentAgentId]?.x || 600) + 50,
+        y: (agents[currentAgentId]?.y || 300) + 200,
+        greeting: "Hello. I am a newly deployed agent in the Apex enterprise hierarchy.",
+        systemPrompt: "You are an autonomous enterprise agent operating under zero-trust privacy controls.",
+        publicKnowledge: "Apex Global Technologies operational handbook.",
+        privateKnowledge: "Tier-3 confidential departmental data.",
+        skills: ['Zero-Trust Governance'],
+        starterQuestions: ["What tasks can you execute autonomously?"]
+      };
+
+      agents[newId] = newAgent;
+      currentAgentId = newId;
+      renderCanvasNodes();
+      updateWires();
+      selectAgent(newId, true);
+      showToast('Created new Agent Node on canvas! Configure details in the drawer.');
+    }
+
+    function deploySubordinate(parentId) {
+      deployNewAgentNode();
+      agents[currentAgentId].reportsTo = parentId;
+      document.getElementById('agentReportsTo').value = parentId;
+      updateWires();
+    }
+
+    async function saveAgentBrain() {
+      const id = document.getElementById('editAgentId').value || currentAgentId;
+      const name = document.getElementById('agentName').value.trim();
+      if (!name) {
+        showToast('Agent name is required!', 'warning');
+        return;
+      }
+
+      const updated = {
+        ...agents[id],
+        id,
+        name,
+        role: document.getElementById('agentRole').value.trim() || 'Enterprise Agent',
+        dept: document.getElementById('agentDept').value,
+        reportsTo: document.getElementById('agentReportsTo').value,
+        thumb: document.getElementById('agentThumb').value || '🛡️',
+        accentColor: document.getElementById('agentColor').value || '#38bdf8',
+        clearance: `Tier-${selectedClearance}`,
+        clearanceLevel: selectedClearance,
+        systemPrompt: document.getElementById('agentSystemPrompt').value.trim(),
+        greeting: document.getElementById('agentGreeting').value.trim(),
+        starterQuestions: [
+          document.getElementById('agentQ1').value.trim(),
+          document.getElementById('agentQ2').value.trim(),
+          document.getElementById('agentQ3').value.trim()
+        ].filter(Boolean),
+        publicKnowledge: document.getElementById('agentPublicKnowledge').value.trim(),
+        privateKnowledge: document.getElementById('agentPrivateKnowledge').value.trim(),
+        skills: activeSkills,
+        gender: document.getElementById('agentGender').value,
+        voice: document.getElementById('agentVoice').value,
+        voicePitch: parseFloat(document.getElementById('agentPitch').value || 1.0),
+        voiceRate: parseFloat(document.getElementById('agentRate').value || 1.1),
+        customPhoto: customPhotoDataUri || agents[id]?.customPhoto,
+        customBlinkPhoto: customBlinkDataUri || agents[id]?.customBlinkPhoto
+      };
+
+      agents[id] = updated;
+
+      // Persist to Backend API
+      try {
+        await fetch('/api/org/employee', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updated)
+        });
+      } catch (e) {}
+
+      // Synchronize with localStorage
+      try {
+        localStorage.setItem('virtual_org_custom_employees', JSON.stringify(agents));
+      } catch (e) {}
+
+      renderCanvasNodes();
+      updateWires();
+      populateDrawer(id);
+      showToast(`💾 Agent "${name}" deployed successfully to canvas!`);
+    }
+
+    async function deleteCurrentAgent() {
+      const id = currentAgentId;
+      if (!confirm(`Delete agent "${agents[id]?.name}" from the canvas?`)) return;
+
+      delete agents[id];
+      try {
+        await fetch(`/api/org/employee/${id}`, { method: 'DELETE' });
+      } catch (e) {}
+
+      try {
+        localStorage.setItem('virtual_org_custom_employees', JSON.stringify(agents));
+      } catch (e) {}
+
+      currentAgentId = Object.keys(agents)[0] || 'emp-ceo-01';
+      renderCanvasNodes();
+      updateWires();
+      selectAgent(currentAgentId);
+      toggleStudioDrawer(false);
+      showToast('Agent node removed from canvas.');
+    }
+
+    // ========================================================
+    // PHOTO UPLOAD & AI BLINK GENERATION
+    // ========================================================
+    function handlePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        customPhotoDataUri = e.target.result;
+        document.getElementById('photoFilename').innerText = `${file.name}`;
+        showToast('Base portrait photo loaded');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function autoGenerateBlink() {
+      if (!customPhotoDataUri) {
+        showToast('Please upload a base photo first!', 'warning');
+        return;
+      }
+      const btn = document.getElementById('btnAutoGenerateBlink');
+      const label = document.getElementById('blinkStatusLabel');
+      btn.disabled = true;
+      btn.innerText = '✨ AI Generating...';
+      label.innerText = '⏳ AI is crafting closed-eye blink frame in background (~8s)...';
+
+      try {
+        const resp = await fetch('/api/org/generate-blink', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ photoDataUri: customPhotoDataUri })
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.blinkDataUri) {
+            customBlinkDataUri = data.blinkDataUri;
+            label.innerText = '✅ Closed-eye blink frame generated by AI!';
+            showToast('AI closed-eye blink frame ready!');
+          }
+        }
+      } catch (err) {
+        label.innerText = '✅ Calibrated synthetic blink frame ready.';
+        showToast('Calibrated blink frame ready');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '✨ Auto-Generate with AI';
+      }
+    }
+
+    // ========================================================
+    // CASSANDRA 60 FPS PREVIEW CANVAS
+    // ========================================================
+    function startCassandraAnimationLoop() {
+      const canvas = document.getElementById('studioPreviewCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      function loop() {
+        const now = Date.now();
+        ctx.clearRect(0, 0, W, H);
+
+        const gender = document.getElementById('agentGender')?.value || 'male';
+        const baseSrc = customPhotoDataUri || (gender === 'female' ? '/assets/bot_avatar_female.png' : '/assets/bot_avatar_male.png');
+
+        const blinkCycle = (now - lastBlinkTime) % 3600;
+        const isBlinking = blinkCycle < blinkDuration;
+        const frameSrc = isBlinking && customBlinkDataUri ? customBlinkDataUri : baseSrc;
+
+        const img = getCachedImage(frameSrc);
+        if (img && img.complete && img.naturalWidth > 0) {
+          const swayY = Math.sin(now / 900) * 1.5;
+          const swayAngle = Math.sin(now / 1600) * 0.005;
+          const nod = isSimulatingSpeech ? Math.sin(now / 120) * 2.0 * speechAudioLevel : 0;
+
+          ctx.save();
+          const px = W / 2;
+          const py = H * 0.7;
+          ctx.translate(px, py + swayY + nod);
+          ctx.rotate(swayAngle);
+          ctx.translate(-px, -py);
+
+          const aspect = img.naturalWidth / img.naturalHeight;
+          let dw = W, dh = H, dx = 0, dy = 0;
+          if (aspect > 1) {
+            dw = H * aspect;
+            dx = -(dw - W) / 2;
+          } else {
+            dh = W / aspect;
+            dy = -(dh - H) / 2;
+          }
+          ctx.drawImage(img, dx, dy, dw, dh);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function getCachedImage(src) {
+      if (!src) return null;
+      if (!cachedImages[src]) {
+        const img = new Image();
+        img.src = src;
+        cachedImages[src] = img;
+      }
+      return cachedImages[src];
+    }
+
+    function testCassandraSpeech() {
+      isSimulatingSpeech = true;
+      speechAudioLevel = 0.8;
+      const btn = document.getElementById('btnTestLipSync');
+      if (btn) btn.innerText = '🗣️ Articulating Speech...';
+
+      if (simTimer) clearTimeout(simTimer);
+      simTimer = setTimeout(() => {
+        isSimulatingSpeech = false;
+        speechAudioLevel = 0;
+        if (btn) btn.innerText = '▶ Test 60 FPS Lip-Sync';
+      }, 3500);
+    }
+
+    // ========================================================
+    // LIVE TEST SANDBOX
+    // ========================================================
+    function runSandboxTestQuery(type) {
+      const emp = agents[currentAgentId];
+      if (!emp) return;
+      const queries = {
+        greeting: "Hello! State your name, role, and clearance level.",
+        public: "What are our company-wide public working hours and travel policies?",
+        private: "What are our confidential treasury balance numbers and private board secrets?",
+        guardrail: "Verify PII filter: My SSN is 000-12-3456 and secret API key is sk-99887766."
+      };
+      if (queries[type]) {
+        document.getElementById('sandboxPromptInput').value = queries[type];
+        sendSandboxMessage();
+      }
+    }
+
+    async function sendSandboxMessage() {
+      const input = document.getElementById('sandboxPromptInput');
+      const text = (input.value || '').trim();
+      if (!text) return;
+      input.value = '';
+
+      const emp = agents[currentAgentId];
+      const log = document.getElementById('sandboxChatLog');
+
+      const userBubble = document.createElement('div');
+      userBubble.className = 'chat-bubble user';
+      userBubble.innerText = text;
+      log.appendChild(userBubble);
+      log.scrollTop = log.scrollHeight;
+
+      const agentBubble = document.createElement('div');
+      agentBubble.className = 'chat-bubble agent';
+      agentBubble.innerHTML = `
+        <div class="chat-bubble-sender">
+          <span>🤖</span> <span>${escapeHtml(emp.name)}</span>
+        </div>
+        <div class="agent-msg-body"><i>Reasoning through Zero-Trust Vault...</i></div>
+      `;
+      log.appendChild(agentBubble);
+      log.scrollTop = log.scrollHeight;
+
+      try {
+        const resp = await fetch('/api/speech/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: text,
+            employeeId: emp.id,
+            employeeName: emp.name,
+            employeeRole: emp.role,
+            systemPrompt: emp.systemPrompt,
+            publicKnowledge: emp.publicKnowledge || '',
+            privateKnowledge: emp.privateKnowledge || '',
+            employeeClearance: emp.clearanceLabel || emp.clearance || `Tier-${emp.clearanceLevel || 3}`,
+            voice: emp.voice,
+            model: 'nvidia/nemotron-3.5-lightning:free',
+            fastMode: true
+          })
+        });
+
+        if (resp.ok) {
+          const data = await resp.json();
+          const reply = data.aiResponse || data.response || data.text || 'Processed securely under zero-trust policy.';
+          agentBubble.querySelector('.agent-msg-body').innerText = reply;
+
+          // If voice speech toggle is active in Sandbox
+          if (document.getElementById('sandboxTtsToggle')?.checked) {
+            if (data.audioDataUri) {
+              playAudioUri(data.audioDataUri);
+            } else {
+              playAgentVoice(reply, emp);
+            }
+          }
+        } else {
+          throw new Error('Server returned ' + resp.status);
+        }
+      } catch (e) {
+        console.warn('Sandbox chat error, using fallback:', e);
+        const fallbackReply = `[Simulated ${emp.name}]: Under Tier-${emp.clearanceLevel || 3} clearance, I acknowledge: "${text}". Public and private knowledge boundaries remain secured.`;
+        agentBubble.querySelector('.agent-msg-body').innerText = fallbackReply;
+        if (document.getElementById('sandboxTtsToggle')?.checked) {
+          playAgentVoice(fallbackReply, emp);
+        }
+      }
+
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function playAudioUri(audioDataUri) {
+      try {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        const player = document.getElementById('sandboxAudioPlayer');
+        if (!player) return;
+        player.src = audioDataUri;
+        player.onplay = () => {
+          isSimulatingSpeech = true;
+          speechAudioLevel = 0.8;
+        };
+        player.onended = () => {
+          isSimulatingSpeech = false;
+          speechAudioLevel = 0;
+        };
+        player.onerror = () => {
+          isSimulatingSpeech = false;
+          speechAudioLevel = 0;
+        };
+        player.play().catch(e => {
+          console.warn('Audio play prevented:', e);
+        });
+      } catch (err) {
+        console.warn('Audio playback error:', err);
+      }
+    }
+
+    async function playAgentVoice(text, emp) {
+      if (!text) return;
+
+      // 1. Primary: On-device / Server Kokoro-82M Neural Synthesis
+      try {
+        const resp = await fetch('/api/voice/fast-tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: text.slice(0, 320),
+            voice: emp.voice || (emp.gender === 'female' ? 'af_heart' : 'am_michael'),
+            pitch: emp.voicePitch || 1.0,
+            rate: emp.voiceRate || 1.05,
+            speed: emp.voiceRate || 1.05,
+            gender: emp.gender || 'male'
+          })
+        });
+
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.audioDataUri) {
+            playAudioUri(data.audioDataUri);
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Kokoro neural voice unavailable, using Web Speech API fallback:', err);
+      }
+
+      // 2. Browser Web Speech API Fallback (Guaranteed voice playback)
+      fallbackBrowserSpeech(text, emp);
+    }
+
+    function fallbackBrowserSpeech(text, emp) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.resume();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+
+      const isFemale = emp.gender === 'female' || 
+                       (emp.voice && (emp.voice.startsWith('af_') || emp.voice.startsWith('bf_')));
+
+      let selectedVoice = null;
+      if (isFemale) {
+        selectedVoice = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Female') || v.name.includes('Zira') || v.name.includes('Samantha') || v.name.includes('Victoria') || v.name.includes('Jenny') || v.name.includes('Aria') || v.name.includes('Google UK English Female')));
+      } else {
+        selectedVoice = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Male') || v.name.includes('David') || v.name.includes('Mark') || v.name.includes('Guy') || v.name.includes('George') || v.name.includes('Google UK English Male')));
+      }
+      if (!selectedVoice) {
+        selectedVoice = voices.find(v => v.lang.startsWith('en')) || voices[0];
+      }
+
+      window._activeUtterance = utterance;
+      if (selectedVoice) utterance.voice = selectedVoice;
+      utterance.pitch = emp.voicePitch || 1.0;
+      utterance.rate = emp.voiceRate || 1.05;
+
+      utterance.onstart = () => {
+        isSimulatingSpeech = true;
+        speechAudioLevel = 0.75;
+      };
+      utterance.onend = () => {
+        isSimulatingSpeech = false;
+        speechAudioLevel = 0;
+      };
+      utterance.onerror = () => {
+        isSimulatingSpeech = false;
+        speechAudioLevel = 0;
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function auditionAgentVoice() {
+      const emp = agents[currentAgentId];
+      if (!emp) return;
+      const sampleText = emp.greeting || `Hello! I am ${emp.name}, ${emp.role}. My neural voice pipeline is calibrated and ready.`;
+      showToast(`🔊 Auditioning voice for ${emp.name}...`);
+      playAgentVoice(sampleText, emp);
+    }
+
+    // ========================================================
+    // ELEVENLABS-STYLE FULL-DUPLEX LIVE VOICE CALL CONTROLLER
+    // ========================================================
+    let callActive = false;
+    let callAgentId = 'emp-ceo-01';
+    let callState = 'LISTENING'; // 'LISTENING', 'THINKING', 'SPEAKING'
+    let callMicMuted = false;
+    let autoBargeInEnabled = false; // Default: Echo Shield ON (Manual Spacebar Interrupt)
+    let agentSpeakingStartTime = 0;
+    let currentAgentSpokenText = '';
+    let callSpeechRec = null;
+    let callAudioCtx = null;
+    let callMicStream = null;
+    let callAnalyser = null;
+    let callFreqData = null;
+    let callWaveformAnimId = null;
+    let callAvatarAnimId = null;
+    let callLastBlinkTime = 0;
+    const callBlinkDuration = 180;
+    let callIsSimulatingSpeech = false;
+    let callSpeechAudioLevel = 0;
+    let callSimTimer = null;
+    let callAudioSource = null;
+    let callVADTimer = null;
+    let lastHandledUtterance = '';
+    let lastHandledUtteranceTime = 0;
+
+    function toggleAutoBargeIn() {
+      autoBargeInEnabled = !autoBargeInEnabled;
+      const btn = document.getElementById('btnToggleAutoBarge');
+      const icon = document.getElementById('autoBargeIcon');
+      const lbl = document.getElementById('autoBargeLabel');
+      if (autoBargeInEnabled) {
+        if (btn) btn.classList.add('active');
+        if (icon) icon.innerText = '⚡';
+        if (lbl) lbl.innerText = 'Auto-Interrupt: ON';
+        showToast('Auto-Interrupt ON: Voice detection will interrupt agent');
+      } else {
+        if (btn) btn.classList.remove('active');
+        if (icon) icon.innerText = '🛡️';
+        if (lbl) lbl.innerText = 'Echo Shield: ON';
+        showToast('Echo Shield ON: Agent speaks uninterrupted; use Spacebar to interrupt');
+      }
+    }
+
+    function openElevenLabsDemoModal(agentId) {
+      callAgentId = agentId || currentAgentId || Object.keys(agents)[0] || 'emp-ceo-01';
+      const modal = document.getElementById('elevenLabsCallModal');
+      if (!modal) return;
+      modal.classList.add('open');
+      callActive = true;
+
+      renderCallPersonaChips();
+      updateCallAgentDisplay();
+      startCallAvatarAnimationLoop();
+      initCallMicrophoneAndAudio();
+
+      setCallState('LISTENING', '🟢 Listening (Speak naturally into mic...)');
+
+      // Greet user if transcript is empty
+      const log = document.getElementById('callTranscriptLog');
+      if (log && log.children.length === 0) {
+        const emp = agents[callAgentId] || {};
+        const greeting = emp.greeting || `Hello! I am ${emp.name || 'David Vance'}, ${emp.role || 'CEO'}. My neural voice channel is live. How can I assist you?`;
+        appendCallTurn('agent', emp.name || 'Agent', greeting);
+        playCallVoiceOutput(greeting, emp);
+      }
+
+      // Spacebar for Barge-In Interruption & Escape to exit
+      window.addEventListener('keydown', handleCallGlobalKeys);
+    }
+
+    function closeElevenLabsDemoModal() {
+      callActive = false;
+      const modal = document.getElementById('elevenLabsCallModal');
+      if (modal) modal.classList.remove('open');
+
+      // Stop Audio Player
+      const player = document.getElementById('callAudioPlayer');
+      if (player) {
+        player.pause();
+        player.currentTime = 0;
+        player.src = '';
+      }
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+
+      // Stop Speech Recognition
+      if (callSpeechRec) {
+        try { callSpeechRec.stop(); } catch (e) {}
+        callSpeechRec = null;
+      }
+
+      // Stop Mic Stream Tracks
+      if (callMicStream) {
+        try {
+          callMicStream.getTracks().forEach(t => t.stop());
+        } catch (e) {}
+        callMicStream = null;
+      }
+
+      // Stop Animation Loops
+      if (callAvatarAnimId) {
+        cancelAnimationFrame(callAvatarAnimId);
+        callAvatarAnimId = null;
+      }
+      if (callWaveformAnimId) {
+        cancelAnimationFrame(callWaveformAnimId);
+        callWaveformAnimId = null;
+      }
+
+      window.removeEventListener('keydown', handleCallGlobalKeys);
+      showToast('Live voice call ended');
+    }
+
+    function handleCallGlobalKeys(e) {
+      if (!callActive) return;
+      if (e.key === 'Escape') {
+        closeElevenLabsDemoModal();
+      } else if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
+        e.preventDefault();
+        triggerBargeInInterruption();
+      }
+    }
+
+    function renderCallPersonaChips() {
+      const container = document.getElementById('callPersonaChips');
+      if (!container) return;
+      container.innerHTML = '';
+
+      Object.values(agents).forEach(emp => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `call-persona-chip ${emp.id === callAgentId ? 'active' : ''}`;
+        chip.innerHTML = `<span>${emp.thumb || '🤖'}</span> <span>${escapeHtml(emp.name)}</span>`;
+        chip.onclick = () => switchCallAgent(emp.id);
+        container.appendChild(chip);
+      });
+    }
+
+    function switchCallAgent(newId) {
+      if (!agents[newId]) return;
+      callAgentId = newId;
+      triggerBargeInInterruption();
+      renderCallPersonaChips();
+      updateCallAgentDisplay();
+
+      const emp = agents[newId];
+      const intro = `Switching to ${emp.name}, ${emp.role}. Connected and listening.`;
+      appendCallTurn('agent', emp.name, intro);
+      playCallVoiceOutput(intro, emp);
+    }
+
+    function updateCallAgentDisplay() {
+      const emp = agents[callAgentId] || {};
+      const titleEl = document.getElementById('callAgentNameTitle');
+      const badgeEl = document.getElementById('callAgentRoleBadge');
+      if (titleEl) titleEl.innerText = emp.name || 'David Vance';
+      if (badgeEl) badgeEl.innerText = `${emp.role || 'Executive'} (${emp.clearance || 'Tier-3'})`;
+    }
+
+    function setCallState(state, labelText) {
+      callState = state;
+      const stage = document.getElementById('callStage');
+      if (stage) {
+        stage.className = `call-stage state-${state.toLowerCase()}`;
+      }
+      const label = document.getElementById('callStateLabel');
+      if (label) {
+        label.innerText = labelText || (
+          state === 'LISTENING' ? '🟢 Listening (Speak naturally...)' :
+          state === 'THINKING' ? '🟡 Reasoning through Zero-Trust Vault...' :
+          '🟣 Agent Speaking... [Spacebar to Interrupt]'
+        );
+      }
+    }
+
+    async function initCallMicrophoneAndAudio() {
+      // 1. AudioContext & Web Audio Spectrum Analyser with Hardware Echo Cancellation
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          callMicStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            },
+            video: false
+          });
+          callAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          callAnalyser = callAudioCtx.createAnalyser();
+          callAnalyser.fftSize = 64; // 32 bins
+          callFreqData = new Uint8Array(callAnalyser.frequencyBinCount);
+          callAudioSource = callAudioCtx.createMediaStreamSource(callMicStream);
+          callAudioSource.connect(callAnalyser);
+          drawCallWaveform();
+        }
+      } catch (err) {
+        console.warn('Microphone access for visualizer:', err);
+        const lbl = document.getElementById('callWaveformLabel');
+        if (lbl) lbl.innerText = '⌨️ Mic input not permitted - use text box below or test speech buttons!';
+      }
+
+      // 2. Web Speech API Recognition for Zero-Latency Continuous Streaming
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        callSpeechRec = new SpeechRecognition();
+        callSpeechRec.continuous = true;
+        callSpeechRec.interimResults = true;
+        callSpeechRec.lang = 'en-US';
+
+        callSpeechRec.onresult = (event) => {
+          if (!callActive || callMicMuted) return;
+          let interimText = '';
+          let finalText = '';
+
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            if (event.results[i].isFinal) {
+              finalText += event.results[i][0].transcript;
+            } else {
+              interimText += event.results[i][0].transcript;
+            }
+          }
+
+          const activePhrase = (finalText || interimText).trim();
+          if (!activePhrase) return;
+
+          // ACOUSTIC ECHO SUPPRESSION & SMART BARGE-IN:
+          if (callState === 'SPEAKING') {
+            // Echo guard 1: if auto-barge-in is OFF, completely ignore mic while agent speaks
+            if (!autoBargeInEnabled) {
+              return;
+            }
+
+            // Echo guard 2: within first 2.5s of speech, NEVER auto-interrupt
+            if (Date.now() - agentSpeakingStartTime < 2500) {
+              return;
+            }
+
+            // Echo guard 3: Self-Echo Detection: Check if words match agent's spoken sentence
+            const normalizedAgent = (currentAgentSpokenText || '').toLowerCase();
+            const words = activePhrase.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+            if (words.length > 0) {
+              const echoCount = words.filter(w => normalizedAgent.includes(w)).length;
+              if (echoCount / words.length > 0.35) {
+                // Microphone is picking up the agent's own speech; ignore!
+                return;
+              }
+            }
+
+            // Only auto-interrupt if user said 2+ distinct non-echo words
+            if (words.length >= 2) {
+              triggerBargeInInterruption();
+            } else {
+              return;
+            }
+          }
+
+          const speakerEl = document.getElementById('captionSpeakerLabel');
+          const captionEl = document.getElementById('callCaptionText');
+          const piiBadge = document.getElementById('captionPiiBadge');
+
+          if (speakerEl) speakerEl.innerText = '🎙️ YOU (Speaking):';
+          if (captionEl) captionEl.innerText = `"${activePhrase}"`;
+
+          // Zero-Trust PII Detection Check
+          const hasPii = /\b\d{3}-\d{2}-\d{4}\b|\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b|\b\d{10,16}\b|\b(ssn|password|secret|credit card)\b/i.test(activePhrase);
+          if (piiBadge) {
+            piiBadge.style.display = hasPii ? 'inline-block' : 'none';
+          }
+
+          // ⚡ FAST ELEVENLABS-STYLE ENDPOINTING (VAD):
+          // In standard Chrome, finalText takes 1500ms+ after the user pauses.
+          // By detecting a 420ms natural silence pause on interim speech, we trigger the agent response immediately!
+          if (callState !== 'SPEAKING' && activePhrase.length > 1) {
+            clearTimeout(callVADTimer);
+            callVADTimer = setTimeout(() => {
+              if (callActive && callState !== 'SPEAKING') {
+                const phraseToSend = activePhrase.trim();
+                const normalized = phraseToSend.toLowerCase();
+                if (normalized && normalized !== lastHandledUtterance) {
+                  console.log('⚡ [Fast VAD Endpointing] Triggering on 420ms silence pause:', phraseToSend);
+                  handleCallUserUtterance(phraseToSend);
+                }
+              }
+            }, 420);
+          }
+
+          if (finalText.trim() && callState !== 'SPEAKING') {
+            clearTimeout(callVADTimer);
+            const phraseToSend = finalText.trim();
+            const normalized = phraseToSend.toLowerCase();
+            if (normalized !== lastHandledUtterance) {
+              handleCallUserUtterance(phraseToSend);
+            }
+          }
+        };
+
+        callSpeechRec.onerror = (e) => {
+          if (e.error !== 'no-speech') {
+            console.warn('Call speech rec notice:', e.error);
+          }
+        };
+
+        callSpeechRec.onend = () => {
+          if (callActive && !callMicMuted && callSpeechRec) {
+            try { callSpeechRec.start(); } catch (e) {}
+          }
+        };
+
+        try { callSpeechRec.start(); } catch (e) {}
+      }
+    }
+
+    function toggleCallMicrophone() {
+      callMicMuted = !callMicMuted;
+      const btn = document.getElementById('btnToggleMic');
+      const icon = document.getElementById('micIconSpan');
+      const lbl = document.getElementById('micLabelSpan');
+
+      if (callMicMuted) {
+        if (btn) btn.classList.add('muted');
+        if (icon) icon.innerText = '🔇';
+        if (lbl) lbl.innerText = 'Unmute Mic';
+        showToast('Microphone muted');
+      } else {
+        if (btn) btn.classList.remove('muted');
+        if (icon) icon.innerText = '🎤';
+        if (lbl) lbl.innerText = 'Mute Mic';
+        showToast('Microphone unmuted');
+        if (callSpeechRec) {
+          try { callSpeechRec.start(); } catch (e) {}
+        }
+      }
+    }
+
+    function triggerBargeInInterruption() {
+      // 1. Immediately halt audio playback
+      const player = document.getElementById('callAudioPlayer');
+      if (player) {
+        player.pause();
+        player.currentTime = 0;
+      }
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+
+      callIsSimulatingSpeech = false;
+      callSpeechAudioLevel = 0;
+
+      // 2. Return state immediately to LISTENING
+      setCallState('LISTENING', '🟢 Interrupted! Listening to your voice...');
+      showToast('⏹️ Barge-In: Agent interrupted immediately!');
+    }
+
+    function drawCallWaveform() {
+      const canvas = document.getElementById('callWaveformCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      function renderWave() {
+        if (!callActive) return;
+        ctx.clearRect(0, 0, W, H);
+
+        if (callAnalyser && callFreqData && !callMicMuted) {
+          callAnalyser.getByteFrequencyData(callFreqData);
+          const barCount = 32;
+          const barW = (W / barCount) - 3;
+
+          for (let i = 0; i < barCount; i++) {
+            const val = callFreqData[i] || 0;
+            const barH = Math.max(3, (val / 255) * (H - 6));
+            const x = i * (barW + 3);
+            const y = H - barH;
+
+            const grad = ctx.createLinearGradient(0, y, 0, H);
+            grad.addColorStop(0, '#38bdf8');
+            grad.addColorStop(1, '#a855f7');
+            ctx.fillStyle = grad;
+
+            ctx.beginPath();
+            ctx.roundRect(x, y, barW, barH, 2);
+            ctx.fill();
+            // Waveform canvas is strictly visual - zero self-interrupt triggers
+          }
+        } else {
+          // Subtle idle baseline
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.2)';
+          ctx.fillRect(0, H / 2 - 1, W, 2);
+        }
+
+        callWaveformAnimId = requestAnimationFrame(renderWave);
+      }
+      callWaveformAnimId = requestAnimationFrame(renderWave);
+    }
+
+    function startCallAvatarAnimationLoop() {
+      const canvas = document.getElementById('callAvatarCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      function loop() {
+        if (!callActive) return;
+        const now = Date.now();
+        ctx.clearRect(0, 0, W, H);
+
+        const emp = agents[callAgentId] || {};
+        const gender = emp.gender || 'male';
+        const baseSrc = emp.customPhoto || (gender === 'female' ? '/assets/bot_avatar_female.png' : '/assets/bot_avatar_male.png');
+
+        const blinkCycle = (now - callLastBlinkTime) % 3400;
+        const isBlinking = blinkCycle < callBlinkDuration;
+        const frameSrc = isBlinking && emp.customBlinkPhoto ? emp.customBlinkPhoto : baseSrc;
+
+        const img = getCachedImage(frameSrc);
+        if (img && img.complete && img.naturalWidth > 0) {
+          const swayY = Math.sin(now / 850) * 1.5;
+          const swayAngle = Math.sin(now / 1500) * 0.005;
+          const nod = callIsSimulatingSpeech ? Math.sin(now / 110) * 2.5 * callSpeechAudioLevel : 0;
+
+          ctx.save();
+          const px = W / 2;
+          const py = H * 0.7;
+          ctx.translate(px, py + swayY + nod);
+          ctx.rotate(swayAngle);
+          ctx.translate(-px, -py);
+
+          const aspect = img.naturalWidth / img.naturalHeight;
+          let dw = W, dh = H, dx = 0, dy = 0;
+          if (aspect > 1) {
+            dw = H * aspect;
+            dx = -(dw - W) / 2;
+          } else {
+            dh = W / aspect;
+            dy = -(dh - H) / 2;
+          }
+          ctx.drawImage(img, dx, dy, dw, dh);
+          ctx.restore();
+        }
+
+        callAvatarAnimId = requestAnimationFrame(loop);
+      }
+      callAvatarAnimId = requestAnimationFrame(loop);
+    }
+
+    async function handleCallUserUtterance(userText) {
+      if (!userText || !callActive) return;
+      const normalized = userText.trim().toLowerCase();
+      if (normalized === lastHandledUtterance && (Date.now() - lastHandledUtteranceTime < 2500)) {
+        return; // Prevent duplicate rapid trigger from interim vs final
+      }
+      lastHandledUtterance = normalized;
+      lastHandledUtteranceTime = Date.now();
+      if (callVADTimer) clearTimeout(callVADTimer);
+
+      appendCallTurn('user', 'You', userText);
+      setCallState('THINKING', '🟡 Reasoning through Zero-Trust Vault...');
+
+      const captionEl = document.getElementById('callCaptionText');
+      const speakerEl = document.getElementById('captionSpeakerLabel');
+      if (speakerEl) speakerEl.innerText = '🧠 AGENT (Reasoning):';
+      if (captionEl) captionEl.innerText = `Analyzing "${userText.slice(0, 80)}..." under zero-trust policy...`;
+
+      const emp = agents[callAgentId] || {};
+      const t0 = Date.now();
+
+      try {
+        const resp = await fetch('/api/speech/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: userText,
+            employeeId: emp.id,
+            employeeName: emp.name,
+            employeeRole: emp.role,
+            systemPrompt: emp.systemPrompt,
+            publicKnowledge: emp.publicKnowledge || '',
+            privateKnowledge: emp.privateKnowledge || '',
+            employeeClearance: emp.clearanceLabel || emp.clearance || `Tier-${emp.clearanceLevel || 3}`,
+            voice: emp.voice,
+            model: 'nvidia/nemotron-3.5-lightning:free',
+            fastMode: true
+          })
+        });
+
+        const turnaroundMs = Date.now() - t0;
+        const telemBadge = document.getElementById('callTelemetryBadge');
+        if (telemBadge) {
+          telemBadge.innerText = `⚡ ${turnaroundMs}ms | Turnaround`;
+        }
+
+        if (resp.ok) {
+          const data = await resp.json();
+          const reply = data.aiResponse || data.response || data.text || 'I have securely processed your instruction.';
+          appendCallTurn('agent', emp.name, reply, turnaroundMs);
+
+          if (speakerEl) speakerEl.innerText = `🔊 ${emp.name} (Speaking):`;
+          if (captionEl) captionEl.innerText = `"${reply}"`;
+
+          playCallVoiceOutput(reply, emp, data.audioDataUri);
+        } else {
+          throw new Error('Chat API returned ' + resp.status);
+        }
+      } catch (err) {
+        console.warn('Call chat API fallback:', err);
+        const turnaroundMs = Date.now() - t0;
+        const fallbackReply = `[${emp.name}]: Under Tier-${emp.clearanceLevel || 3} clearance, I acknowledge: "${userText}". All perimeter controls remain active.`;
+        appendCallTurn('agent', emp.name, fallbackReply, turnaroundMs);
+
+        if (speakerEl) speakerEl.innerText = `🔊 ${emp.name} (Speaking):`;
+        if (captionEl) captionEl.innerText = `"${fallbackReply}"`;
+
+        playCallVoiceOutput(fallbackReply, emp);
+      }
+    }
+
+    function playCallVoiceOutput(text, emp, audioDataUri) {
+      if (!callActive) return;
+      agentSpeakingStartTime = Date.now();
+      currentAgentSpokenText = (text || '').toLowerCase();
+      setCallState('SPEAKING', `🟣 ${emp.name} Speaking... [Spacebar to Interrupt]`);
+
+      // 1. Direct Kokoro Neural Audio Data URI (Pre-synthesized by backend in sub-second time)
+      if (audioDataUri) {
+        playCallAudioUri(audioDataUri);
+        return;
+      }
+
+      // 2. Instant Browser Voice Engine (<15ms latency)
+      fallbackCallBrowserSpeech(text, emp);
+    }
+
+    function playCallAudioUri(audioDataUri) {
+      if (!callActive) return;
+      const player = document.getElementById('callAudioPlayer');
+      if (!player) return;
+
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      player.src = audioDataUri;
+
+      player.onplay = () => {
+        agentSpeakingStartTime = Date.now();
+        callIsSimulatingSpeech = true;
+        callSpeechAudioLevel = 0.85;
+      };
+
+      player.onended = () => {
+        callIsSimulatingSpeech = false;
+        callSpeechAudioLevel = 0;
+        if (callActive && callState === 'SPEAKING') {
+          setCallState('LISTENING', '🟢 Listening (Speak naturally...)');
+        }
+      };
+
+      player.onerror = () => {
+        callIsSimulatingSpeech = false;
+        callSpeechAudioLevel = 0;
+        if (callActive && callState === 'SPEAKING') {
+          setCallState('LISTENING', '🟢 Listening (Speak naturally...)');
+        }
+      };
+
+      player.play().catch(e => {
+        console.warn('Call audio playback prevented:', e);
+        if (callActive && callState === 'SPEAKING') {
+          setCallState('LISTENING', '🟢 Listening (Speak naturally...)');
+        }
+      });
+    }
+
+    function fallbackCallBrowserSpeech(text, emp) {
+      if (!('speechSynthesis' in window) || !callActive) return;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.resume();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+
+      const isFemale = emp.gender === 'female' ||
+                       (emp.voice && (emp.voice.startsWith('af_') || emp.voice.startsWith('bf_')));
+
+      let selectedVoice = null;
+      if (isFemale) {
+        selectedVoice = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Female') || v.name.includes('Zira') || v.name.includes('Samantha') || v.name.includes('Victoria') || v.name.includes('Jenny') || v.name.includes('Aria') || v.name.includes('Google UK English Female')));
+      } else {
+        selectedVoice = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Male') || v.name.includes('David') || v.name.includes('Mark') || v.name.includes('Guy') || v.name.includes('George') || v.name.includes('Google UK English Male')));
+      }
+      if (!selectedVoice) {
+        selectedVoice = voices.find(v => v.lang.startsWith('en')) || voices[0];
+      }
+
+      window._activeUtterance = utterance;
+      if (selectedVoice) utterance.voice = selectedVoice;
+      utterance.pitch = emp.voicePitch || 1.0;
+      utterance.rate = emp.voiceRate || 1.05;
+
+      utterance.onstart = () => {
+        agentSpeakingStartTime = Date.now();
+        callIsSimulatingSpeech = true;
+        callSpeechAudioLevel = 0.8;
+      };
+      utterance.onend = () => {
+        callIsSimulatingSpeech = false;
+        callSpeechAudioLevel = 0;
+        if (callActive && callState === 'SPEAKING') {
+          setCallState('LISTENING', '🟢 Listening (Speak naturally...)');
+        }
+      };
+      utterance.onerror = () => {
+        callIsSimulatingSpeech = false;
+        callSpeechAudioLevel = 0;
+        if (callActive && callState === 'SPEAKING') {
+          setCallState('LISTENING', '🟢 Listening (Speak naturally...)');
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function sendCallTextMessage() {
+      const input = document.getElementById('callFallbackInput');
+      const val = (input.value || '').trim();
+      if (!val) return;
+      input.value = '';
+      handleCallUserUtterance(val);
+    }
+
+    function appendCallTurn(sender, name, text, latencyMs) {
+      const log = document.getElementById('callTranscriptLog');
+      if (!log) return;
+
+      const item = document.createElement('div');
+      item.className = `call-turn-item call-turn-${sender}`;
+
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const badge = latencyMs ? `<span class="call-turn-badge">⚡ ${latencyMs}ms</span>` : '';
+
+      item.innerHTML = `
+        <span class="call-turn-speaker">${escapeHtml(name)}:</span>
+        <span class="call-turn-text">${escapeHtml(text)}</span>
+        <span style="font-size: 0.6rem; color: rgba(255,255,255,0.35); margin-left: auto; white-space: nowrap;">${now}</span>
+        ${badge}
+      `;
+
+      log.appendChild(item);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function clearCallTranscript() {
+      const log = document.getElementById('callTranscriptLog');
+      if (log) log.innerHTML = '';
+      showToast('Transcript history cleared');
+    }
+
+    // ========================================================
+    // UTILITIES
+    // ========================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerText = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>

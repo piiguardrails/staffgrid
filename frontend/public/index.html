@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VirtualDesk — Team Meeting</title>
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+
+    /* Top Meeting Bar */
+    .call-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .call-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .rec-dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.65); flex-shrink: 0; }
+    .call-timer { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-secondary); }
+    .call-title { font-size: 0.92rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .call-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .seg-toggle {
+      display: inline-flex; padding: 2px; border-radius: 8px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+    }
+    .seg-toggle button {
+      border: 0; background: transparent; color: var(--text-secondary);
+      padding: 5px 10px; border-radius: 6px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+    }
+    .seg-toggle button.active { background: var(--accent-btn); color: var(--accent-btn-text); }
+
+    /* Main Split Body */
+    .call-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      min-height: 0;
+    }
+
+    /* Stage */
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+      min-height: 0;
+      min-width: 0;
+      background: var(--bg-stage);
+    }
+
+    .video-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: minmax(0, 1fr);
+    }
+    .video-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .video-grid.speaker-mode {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .speaker-main { flex: 1; min-height: 0; }
+    .speaker-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      height: 112px;
+      flex-shrink: 0;
+    }
+
+    /* MS Teams-Style Studio Participant Tile */
+    .tile {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background:
+        radial-gradient(circle at 32% 24%, color-mix(in srgb, var(--tile-color, #38bdf8) 22%, transparent), transparent 68%),
+        var(--bg-tile);
+      cursor: pointer;
+      transition: border-color 0.22s ease, box-shadow 0.25s ease, transform 0.2s ease, background 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px 44px;
+      min-height: 0;
+      min-width: 0;
+    }
+    .tile:hover { border-color: var(--border-strong); }
+    .tile.speaking {
+      border-color: var(--tile-color, #38bdf8);
+      box-shadow:
+        0 0 0 2.5px var(--tile-color, #38bdf8),
+        0 0 0 7px color-mix(in srgb, var(--tile-color, #38bdf8) 20%, transparent);
+      z-index: 2;
+    }
+    .tile.compact { padding: 8px 8px 30px; }
+
+    /* Framed Circular Portrait (never slices faces!) */
+    .avatar-ring {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      padding: 3px;
+      background: color-mix(in srgb, var(--tile-color, #38bdf8) 38%, rgba(255,255,255,0.08));
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      transition: transform 0.35s ease;
+      flex-shrink: 0;
+    }
+    .tile.speaking .avatar-ring { transform: scale(1.06); }
+    .tile.large .avatar-ring { width: 152px; height: 152px; }
+    .tile.compact .avatar-ring { width: 46px; height: 46px; padding: 2px; }
+
+    .avatar-photo {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+      background: #0f172a;
+    }
+    .avatar-initials {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #04121f;
+      background: var(--tile-color, #38bdf8);
+    }
+    .tile.large .avatar-initials { font-size: 2.3rem; }
+    .tile.compact .avatar-initials { font-size: 0.92rem; }
+
+    /* Full-frame webcam mode (optional per employee) */
+    .tile.full-cover { padding: 0; }
+    .tile-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+      transition: transform 0.5s ease;
+    }
+    .tile.speaking .tile-cover-img { transform: scale(1.03); }
+
+    .tile-center-meta {
+      margin-top: 10px;
+      text-align: center;
+      display: none;
+    }
+    .tile.large .tile-center-meta { display: block; }
+    .tile-center-meta .cname { font-size: 1rem; font-weight: 700; }
+    .tile-center-meta .crole { font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px; }
+
+    .tile-role-chip {
+      position: absolute; top: 10px; left: 10px;
+      padding: 2px 8px; border-radius: 6px;
+      background: var(--bg-tile-bar);
+      border: 1px solid var(--border);
+      font-size: 0.67rem; font-weight: 600; color: var(--text-secondary);
+      z-index: 3;
+    }
+    .tile-tools {
+      position: absolute; top: 9px; right: 9px;
+      display: flex; gap: 5px; opacity: 0; transition: opacity 0.16s ease;
+      z-index: 5;
+    }
+    .tile:hover .tile-tools { opacity: 1; }
+    .tile-icon-btn {
+      width: 28px; height: 28px; border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-tile-bar); color: var(--text-primary);
+      cursor: pointer; font-size: 0.78rem; display: grid; place-items: center;
+      flex-shrink: 0;
+    }
+    .tile-icon-btn:hover { background: var(--accent-btn); border-color: var(--accent-btn); color: #fff; }
+    .tile-icon-btn.danger:hover { background: #dc2626; border-color: #ef4444; color: #fff; }
+
+    .hand-badge {
+      position: absolute; top: 9px; right: 9px;
+      padding: 2px 7px; border-radius: 7px;
+      background: var(--bg-surface); border: 1.5px solid #f59e0b;
+      font-size: 0.85rem; animation: handBob 0.85s ease-in-out infinite;
+      z-index: 4;
+    }
+    .tile:hover .hand-badge { opacity: 0; }
+
+    /* Solid crisp Teams bottom name bar */
+    .tile-bar {
+      position: absolute; inset: auto 0 0 0;
+      padding: 7px 11px;
+      background: var(--bg-tile-bar);
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      z-index: 3;
+    }
+    .tile.compact .tile-bar { padding: 4px 7px; }
+    .tile-label {
+      font-size: 0.76rem; font-weight: 600; color: var(--text-on-tile-bar);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tile.compact .tile-label { font-size: 0.68rem; }
+
+    .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 13px; flex-shrink: 0; }
+    .eq span {
+      width: 3px; height: 4px; border-radius: 2px;
+      background: var(--tile-color, #38bdf8);
+      animation: eq 0.55s ease-in-out infinite;
+    }
+    .eq span:nth-child(2) { animation-delay: 0.14s; }
+    .eq span:nth-child(3) { animation-delay: 0.28s; }
+
+    .float-react {
+      position: absolute; right: 18px; bottom: 44px;
+      font-size: 1.55rem; pointer-events: none;
+      animation: reactUp 1.9s ease-out forwards; z-index: 10;
+    }
+
+    /* Live Captions (CC) Bar */
+    .cc-bar {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      min-height: 56px; flex-shrink: 0;
+    }
+    .cc-bar.hidden { display: none; }
+    .cc-avatar-wrap {
+      width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
+      flex-shrink: 0; display: grid; place-items: center;
+      font-size: 0.75rem; font-weight: 800; color: #04121f;
+      background: #38bdf8; border: 1.5px solid rgba(255,255,255,0.18);
+    }
+    .cc-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; }
+    .cc-name { font-size: 0.76rem; font-weight: 700; }
+    .cc-role { font-size: 0.72rem; color: var(--text-secondary); margin-left: 6px; }
+    .cc-text { font-size: 0.86rem; line-height: 1.38; color: var(--text-primary); margin-top: 2px; }
+
+    /* Manager Steering Prompts */
+    .prompt-row {
+      display: flex; align-items: center; gap: 7px; overflow-x: auto; flex-shrink: 0; padding-bottom: 1px;
+    }
+    .prompt-prefix { font-size: 0.72rem; color: var(--text-secondary); white-space: nowrap; flex-shrink: 0; }
+    .chip {
+      white-space: nowrap; padding: 5px 11px; border-radius: 9999px;
+      border: 1px solid var(--border); background: var(--bg-chip);
+      color: var(--bg-chip-text); font-size: 0.73rem; cursor: pointer;
+    }
+    .chip:hover { color: var(--text-primary); border-color: var(--accent); }
+
+    /* Right Panel */
+    .side-panel {
+      display: flex; flex-direction: column; min-height: 0; min-width: 0;
+      background: var(--bg-panel); border-left: 1px solid var(--border);
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .tab-btn {
+      padding: 12px 6px; border: 0; background: transparent;
+      color: var(--text-secondary); font-size: 0.77rem; font-weight: 600;
+      border-bottom: 2px solid transparent; cursor: pointer;
+    }
+    .tab-btn.active { color: var(--text-primary); border-bottom-color: var(--accent); }
+    .tab-pane { flex: 1; overflow-y: auto; padding: 12px; display: none; flex-direction: column; gap: 10px; }
+    .tab-pane.active { display: flex; }
+
+    .chat-empty {
+      margin: auto; text-align: center; padding: 18px 12px;
+      color: var(--text-secondary); font-size: 0.78rem; line-height: 1.5;
+    }
+    .chat-msg { display: flex; gap: 8px; animation: fadeIn 0.2s ease; }
+    .chat-msg.user { flex-direction: row-reverse; }
+    .chat-avatar {
+      width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: center 15%;
+      flex-shrink: 0; background: #1e293b; display: grid; place-items: center;
+      font-size: 0.7rem; font-weight: 800; color: #04121f;
+    }
+    .chat-bubble {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 11px; padding: 8px 11px; font-size: 0.79rem; line-height: 1.45; max-width: 86%;
+    }
+    .chat-msg.user .chat-bubble {
+      background: var(--bubble-user); border-color: var(--bubble-user-border); color: var(--bubble-user-text);
+    }
+    .chat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.69rem; color: var(--text-secondary); margin-bottom: 2px; }
+    .chat-head strong { color: var(--text-primary); }
+
+    .docket {
+      margin-top: 8px; padding: 9px; border-radius: 9px;
+      background: var(--docket-bg); border: 1px solid var(--border); font-size: 0.72rem;
+    }
+    .docket-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 6px; border-radius: 7px; margin-top: 5px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    }
+    .decision-box {
+      padding: 10px 12px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45);
+      font-size: 0.77rem; line-height: 1.4;
+    }
+
+    .people-group {
+      font-size: 0.69rem; font-weight: 700; color: var(--text-secondary);
+      text-transform: uppercase; letter-spacing: 0.05em; margin-top: 6px;
+    }
+    .person-row {
+      display: flex; align-items: center; gap: 9px; padding: 7px 8px;
+      border-radius: 9px; border: 1px solid transparent; cursor: pointer;
+    }
+    .person-row:hover { background: rgba(255,255,255,0.04); border-color: var(--border); }
+    .person-av {
+      width: 32px; height: 32px; border-radius: 50%; overflow: hidden;
+      display: grid; place-items: center; font-size: 0.72rem; font-weight: 800; color: #04121f; flex-shrink: 0;
+    }
+    .person-av img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; }
+    .person-info { flex: 1; min-width: 0; }
+    .person-name { font-size: 0.79rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .person-role { font-size: 0.68rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .person-caps { font-size: 0.64rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .trace-strip {
+      display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;
+    }
+    .trace-chip {
+      font-size: 0.64rem; padding: 1px 6px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--bg-surface);
+      color: var(--text-secondary);
+    }
+    .trace-chip.denied {
+      border-color: rgba(245, 158, 11, 0.45); color: var(--accent-amber);
+    }
+
+    .recap-item {
+      padding: 9px 10px; border-radius: 9px;
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      font-size: 0.77rem; line-height: 1.4; display: flex; gap: 7px;
+    }
+
+    /* Fixed Composer (Send button never clips!) */
+    .composer {
+      padding: 10px 12px; border-top: 1px solid var(--border);
+      background: var(--bg-composer); display: flex; gap: 8px; align-items: center; flex-shrink: 0;
+    }
+    .composer input {
+      flex: 1 1 auto; min-width: 0; width: 0;
+      padding: 9px 11px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg-input);
+      color: var(--text-primary); font-size: 0.8rem; outline: none;
+    }
+    .composer input:focus { border-color: var(--accent); }
+    .composer button { flex-shrink: 0; }
+
+    /* Bottom Teams Control Dock */
+    .call-dock {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 18px;
+      background: var(--bg-chrome); border-top: 1px solid var(--border);
+      flex-shrink: 0; flex-wrap: wrap;
+    }
+    .dock-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .dock-btn {
+      padding: 7px 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg-elevated);
+      color: var(--text-primary); font-size: 0.75rem; font-weight: 600; cursor: pointer;
+    }
+    .dock-btn:hover { border-color: var(--border-strong); }
+    .dock-btn.recording { background: rgba(239,68,68,0.22); border-color: #ef4444; color: #fecaca; }
+    .dock-btn.danger { background: var(--accent-danger); border-color: var(--accent-danger); color: #fff; }
+
+    /* Photo Upload Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 6, 14, 0.72);
+      backdrop-filter: blur(6px); display: none; place-items: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%; max-width: 420px; border-radius: 16px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      padding: 20px; box-shadow: var(--shadow-lg);
+    }
+    .preview-circle {
+      width: 112px; height: 112px; border-radius: 50%; object-fit: cover; object-position: center 15%;
+      border: 3px solid var(--accent); margin: 12px auto 14px; display: block; background: #0f172a;
+    }
+    .dropzone {
+      display: block; border: 1.5px dashed rgba(148,163,184,0.35); border-radius: 12px;
+      padding: 15px; text-align: center; cursor: pointer;
+      background: rgba(255,255,255,0.02); font-size: 0.78rem; color: var(--text-secondary);
+    }
+    .dropzone:hover { border-color: var(--accent); color: var(--text-primary); }
+
+    /* Knowledge & Permissions Modal */
+    .modal-wide {
+      width: 100%; max-width: 780px; max-height: 86vh;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-scroll { overflow-y: auto; flex: 1; padding-right: 4px; }
+    .kb-card {
+      padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-elevated);
+      margin-bottom: 8px; font-size: 0.78rem;
+    }
+    .kb-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .perm-card {
+      padding: 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-elevated);
+      margin-bottom: 10px; font-size: 0.76rem;
+    }
+    .perm-checks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .perm-toggle {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg-surface);
+      font-size: 0.7rem; color: var(--text-secondary);
+    }
+    .perm-toggle input { accent-color: var(--accent-btn); cursor: pointer; }
+    .perm-toggle.on { border-color: var(--border-strong); color: var(--text-primary); }
+    .field-input {
+      width: 100%; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg-input);
+      color: var(--text-primary); font-size: 0.79rem; outline: none;
+    }
+    .field-input:focus { border-color: var(--accent); }
+    .typing-bubble {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 12px; border-radius: 11px;
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      font-size: 0.76rem; color: var(--text-secondary);
+    }
+    .typing-dots span {
+      display: inline-block; width: 5px; height: 5px; border-radius: 50%;
+      background: var(--accent); margin: 0 1px; animation: pulseDot 1s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes pulseDot { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+    .recap-toolbar { display: flex; gap: 6px; margin-bottom: 6px; }
+    .recap-toolbar input { flex: 1; min-width: 0; }
+
+    @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 13px; } }
+    @keyframes handBob { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(10deg); } }
+    @keyframes reactUp {
+      0% { opacity: 0; transform: translateY(10px) scale(0.75); }
+      20% { opacity: 1; transform: translateY(-6px) scale(1.1); }
+      85% { opacity: 1; transform: translateY(-48px) scale(1); }
+      100% { opacity: 0; transform: translateY(-68px) scale(0.9); }
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 980px) {
+      .call-body { grid-template-columns: 1fr; }
+      .side-panel { display: none; }
+      .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP MEETING BAR -->
+  <header class="call-header">
+    <div class="call-meta">
+      <span class="rec-dot"></span>
+      <span class="call-timer" id="callTimer">00:00</span>
+      <span style="color:var(--border)">|</span>
+      <span class="call-title">Q4 Delivery &amp; Hiring Sync</span>
+      <span class="vd-pill live" id="callCountPill">6 in call</span>
+      <span class="vd-pill" id="llmStatusPill" title="Active LLM provider">⚡ Offline</span>
+    </div>
+    <div class="call-actions">
+      <div class="seg-toggle" title="Switch theme">
+        <button class="theme-btn" data-theme="dark">🌙 Dark</button>
+        <button class="theme-btn" data-theme="light">☀️ Light</button>
+        <button class="theme-btn" data-theme="teams">💜 Teams</button>
+      </div>
+      <div class="seg-toggle">
+        <button id="viewGalleryBtn" class="active">Gallery</button>
+        <button id="viewSpeakerBtn">Speaker</button>
+      </div>
+      <button class="vd-btn" id="openKbBtn" title="Manage Knowledge Base, tool access & employee permissions">📚 Knowledge</button>
+      <a class="vd-btn" href="/builder" title="Manage org hierarchy & agent brains">🧩 Org Studio</a>
+    </div>
+  </header>
+
+  <!-- MAIN CALL BODY -->
+  <div class="call-body">
+    <section class="stage-wrap">
+      <div id="videoGrid" class="video-grid"></div>
+
+      <div id="ccBar" class="cc-bar">
+        <div id="ccAvatarWrap" class="cc-avatar-wrap">DV</div>
+        <div style="min-width:0; flex:1;">
+          <div>
+            <span id="ccSpeaker" class="cc-name">David Vance</span>
+            <span id="ccRole" class="cc-role">Chief Executive Officer</span>
+          </div>
+          <div id="ccText" class="cc-text">Click any teammate to call on them, or pick a manager prompt below to start the conversation.</div>
+        </div>
+        <span class="vd-pill">CC</span>
+      </div>
+
+      <div class="prompt-row">
+        <span class="prompt-prefix">Try:</span>
+        <button class="chip" data-prompt="Vishal, email me the summary post meeting">📬 Email post meeting</button>
+        <button class="chip" data-prompt="Vishal, email me the report tomorrow">⏰ Report tomorrow</button>
+        <button class="chip" data-prompt="Vishal, pull details from MCP server and prepare a nice report">📊 MCP report now</button>
+        <button class="chip" data-prompt="Both Sarah and Alex, discuss approving CAPEX-2026-08 for $65k GPUs">🤝 TLs debate GPU</button>
+        <button class="chip" data-prompt="Marcus, hire a Full Stack Developer with 4 years experience">👥 Hiring pipeline</button>
+        <button class="chip" data-prompt="Hello All">👋 Hello All</button>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="chat">Chat</button>
+        <button class="tab-btn" data-tab="people" id="peopleTabBtn">People (6)</button>
+        <button class="tab-btn" data-tab="recap">Recap</button>
+      </div>
+
+      <div id="tabChat" class="tab-pane active">
+        <div class="chat-empty" id="chatEmpty">
+          Your team is ready in the room.<br />
+          Click any tile, pick a prompt, or type below to start the discussion.
+        </div>
+      </div>
+      <div id="tabPeople" class="tab-pane"></div>
+      <div id="tabRecap" class="tab-pane"></div>
+
+      <div class="composer">
+        <input id="promptInput" placeholder="Jump in or @mention a TL..." />
+        <button class="vd-btn vd-btn-primary" id="sendBtn" style="padding:8px 14px;">Send</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- BOTTOM TEAMS CONTROL DOCK -->
+  <footer class="call-dock">
+    <div class="dock-group">
+      <span id="speakingStatus" class="vd-pill">Waiting in meeting</span>
+      <button class="vd-pill" id="voiceStatusPill" style="cursor:pointer" title="Click to warm up local Apache 2.0 Kokoro-82M CPU voice">🔊 Voice: Checking…</button>
+    </div>
+    <div class="dock-group">
+      <button class="dock-btn" id="micBtn">🎙️ Mic</button>
+      <button class="dock-btn" id="voiceModeBtn" title="Switch between instant 0ms Browser voice and Kokoro-82M CPU neural voice">⚡ Voice: Fast</button>
+      <button class="dock-btn" id="voiceToggleBtn">🔊 Voice On</button>
+      <button class="dock-btn" id="ccToggleBtn">💬 CC</button>
+      <button class="dock-btn" id="raiseBtn">✋ Raise</button>
+      <button class="dock-btn" id="reactBtn">👏 React</button>
+      <button class="dock-btn" id="pauseBtn">⏸ Pause</button>
+      <button class="dock-btn" id="endMeetingBtn" style="background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.5);color:var(--accent-emerald);" title="End meeting and trigger all queued post-meeting commitments">✅ End Meeting</button>
+      <button class="dock-btn danger" id="leaveBtn">Reset</button>
+    </div>
+  </footer>
+
+  <!-- EMPLOYEE PHOTO UPLOAD MODAL -->
+  <div id="photoModal" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:0.95rem;" id="photoModalTitle">Update Employee Photo</strong>
+        <button class="tile-icon-btn" id="closePhotoModal">✕</button>
+      </div>
+      <img id="photoPreview" class="preview-circle" src="/avatar/01_neutral.png" alt="Preview" />
+      <label class="dropzone" for="photoFileInput">
+        <strong>Click to upload a real photo</strong><br />
+        PNG, JPG, WebP, or GIF — neatly framed into a portrait circle
+        <input id="photoFileInput" type="file" accept="image/*" style="display:none;" />
+      </label>
+      <div style="margin-top:12px;">
+        <label style="font-size:0.72rem; color:var(--text-secondary); display:block; margin-bottom:4px;">Or paste an image URL</label>
+        <input id="photoUrlInput" placeholder="https://example.com/photo.jpg" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg-input); color:var(--text-primary); font-size:0.8rem;" />
+      </div>
+      <div id="photoError" style="color:#fca5a5; font-size:0.74rem; min-height:18px; margin-top:6px;"></div>
+      <div style="display:flex; justify-content:space-between; gap:8px; margin-top:8px;">
+        <button class="vd-btn" id="clearPhotoBtn">Use Initials</button>
+        <div style="display:flex; gap:8px;">
+          <button class="vd-btn" id="cancelPhotoBtn">Cancel</button>
+          <button class="vd-btn vd-btn-primary" id="savePhotoBtn">Save Photo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KNOWLEDGE BASE & TEAM PERMISSIONS MODAL -->
+  <div id="kbModal" class="modal-backdrop">
+    <div class="modal modal-wide">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div>
+          <strong style="font-size:0.98rem;">Knowledge Base &amp; Agent Capabilities</strong>
+          <div style="font-size:0.73rem; color:var(--text-secondary);">Control what each teammate can read, which tools they can call, and which English Kokoro voice they use.</div>
+        </div>
+        <button class="tile-icon-btn" id="closeKbModal">✕</button>
+      </div>
+
+      <div class="seg-toggle" style="margin-bottom:12px; align-self:flex-start; flex-wrap:wrap;">
+        <button id="kbSubTabDocs" class="active">📚 Documents</button>
+        <button id="kbSubTabPerms">🔐 Permissions &amp; Voice</button>
+        <button id="kbSubTabOutbox">📬 Outbox</button>
+        <button id="kbSubTabReports">📊 Reports</button>
+        <button id="kbSubTabMcp">🔌 MCP &amp; Audit</button>
+      </div>
+
+      <div id="kbDocsView" class="modal-scroll">
+        <div class="kb-card" style="background:var(--bg-surface);">
+          <div style="font-weight:700; margin-bottom:8px;">Add Policy / Knowledge Document</div>
+          <div style="display:grid; grid-template-columns:1fr 140px 100px; gap:8px; margin-bottom:8px;">
+            <input id="kbTitleInput" class="field-input" placeholder="Document title (e.g. Q4 Pricing Policy)" />
+            <select id="kbScopeInput" class="field-input">
+              <option value="global">global</option>
+              <option value="executive">executive</option>
+              <option value="finance">finance</option>
+              <option value="people">people</option>
+              <option value="legal">legal</option>
+              <option value="infrastructure">infrastructure</option>
+              <option value="engineering">engineering</option>
+            </select>
+            <select id="kbClearanceInput" class="field-input">
+              <option value="1">Tier 1</option>
+              <option value="2">Tier 2</option>
+              <option value="3" selected>Tier 3</option>
+              <option value="4">Tier 4</option>
+              <option value="5">Tier 5</option>
+            </select>
+          </div>
+          <input id="kbTagsInput" class="field-input" placeholder="Tags (comma separated, e.g. budget, pricing, discount)" style="margin-bottom:8px;" />
+          <textarea id="kbContentInput" class="field-input" rows="3" placeholder="Paste policy text or upload a .txt / .md file below..."></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px;">
+            <label class="vd-btn" style="padding:5px 10px; font-size:0.74rem; cursor:pointer;">
+              📄 Import .txt / .md
+              <input id="kbFileInput" type="file" accept=".txt,.md,.json" style="display:none;" />
+            </label>
+            <button class="vd-btn vd-btn-primary" id="saveKbDocBtn" style="padding:6px 14px; font-size:0.76rem;">Save Document</button>
+          </div>
+        </div>
+        <div id="kbDocsList"></div>
+      </div>
+
+      <div id="kbPermsView" class="modal-scroll" style="display:none;"></div>
+      <div id="kbOutboxView" class="modal-scroll" style="display:none;"></div>
+      <div id="kbReportsView" class="modal-scroll" style="display:none;"></div>
+      <div id="kbMcpView" class="modal-scroll" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/voice.js"></script>
+  <script>
+    const state = {
+      employees: {},
+      // Balanced 3x2 Teams call: Manager + 3 TLs + 2 Analysts
+      participants: ['emp-ceo-01', 'emp-cfo-01', 'emp-arch-01', 'emp-hr-01', 'emp-vishal-01', 'emp-clo-01'],
+      currentSpeaker: null,
+      lastSpeakerId: null,
+      raisedHands: new Set(),
+      viewMode: 'gallery',
+      captionsOn: true,
+      isPaused: false,
+      history: [],
+      recap: [],
+      roomId: null,
+      sending: false,
+      elapsed: 0,
+      photoTargetId: null,
+      pendingPhotoData: undefined,
+    };
+
+    let ccTimer = null;
+
+    function esc(v) {
+      return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function initials(name) {
+      return (name || '?').split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('');
+    }
+
+    /**
+     * Only return a photo URL when it's a REAL unique photo (uploaded customPhoto
+     * or a real unique portrait like /avatar/01_neutral.png). Skip generic shared
+     * bot placeholders so two colleagues never look like identical clones!
+     */
+    function getUniqueRealPhoto(emp) {
+      if (!emp) return '';
+      if (emp.customPhoto && !/bot_avatar_(male|female)\.png/i.test(emp.customPhoto)) {
+        return emp.customPhoto;
+      }
+      if (emp.photoUrl && !/bot_avatar_(male|female)\.png/i.test(emp.photoUrl)) {
+        return emp.photoUrl;
+      }
+      return '';
+    }
+
+    function tierLabel(emp) {
+      if (!emp) return 'Analyst';
+      if (emp.id === 'emp-ceo-01' || /chief executive|manager/i.test(emp.role || '')) return 'Manager';
+      if (emp.id === 'emp-cfo-01' || emp.id === 'emp-arch-01' || /chief|principal|lead/i.test(emp.role || '')) return 'TL';
+      return 'Analyst';
+    }
+
+    setInterval(() => {
+      if (!state.isPaused && state.participants.length > 0) {
+        state.elapsed++;
+        const m = String(Math.floor(state.elapsed / 60)).padStart(2, '0');
+        const s = String(state.elapsed % 60).padStart(2, '0');
+        document.getElementById('callTimer').textContent = `${m}:${s}`;
+      }
+    }, 1000);
+
+    function avatarInnerHtml(emp) {
+      const realPhoto = getUniqueRealPhoto(emp);
+      const color = emp?.accentColor || '#38bdf8';
+      if (realPhoto) {
+        return `<img class="avatar-photo" src="${esc(realPhoto)}" alt="${esc(emp.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
+                <div class="avatar-initials" style="display:none;background:${esc(color)}">${esc(initials(emp.name))}</div>`;
+      }
+      return `<div class="avatar-initials" style="background:${esc(color)}">${esc(initials(emp?.name))}</div>`;
+    }
+
+    function tileMarkup(emp, mode = 'normal') {
+      const speaking = state.currentSpeaker === emp.id;
+      const hand = state.raisedHands.has(emp.id);
+      const color = emp.accentColor || '#38bdf8';
+      const isCompact = mode === 'compact';
+      const isLarge = mode === 'large';
+
+      return `
+        <div class="tile ${mode} ${speaking ? 'speaking' : ''}" id="tile-${esc(emp.id)}" style="--tile-color:${esc(color)}" onclick="callOn('${esc(emp.id)}')">
+          ${!isCompact ? `<span class="tile-role-chip">${esc(tierLabel(emp))}</span>` : ''}
+          ${hand ? `<span class="hand-badge" title="Raised hand">✋</span>` : ''}
+
+          <div class="tile-tools" onclick="event.stopPropagation()">
+            <button class="tile-icon-btn" title="Upload / update real photo" onclick="openPhotoModal('${esc(emp.id)}')">📷</button>
+            ${state.participants.length > 1 ? `<button class="tile-icon-btn danger" title="Remove from call" onclick="removeParticipant('${esc(emp.id)}')">✕</button>` : ''}
+          </div>
+
+          <div class="avatar-ring">
+            ${avatarInnerHtml(emp)}
+          </div>
+
+          ${isLarge ? `<div class="tile-center-meta"><div class="cname">${esc(emp.name)}</div><div class="crole">${esc(emp.role)}</div></div>` : ''}
+
+          <div class="tile-bar">
+            <span class="tile-label">${esc(isCompact ? emp.name.split(' ')[0] : `${emp.name.split(' ')[0]} · ${emp.role}`)}</span>
+            ${speaking
+              ? `<span class="eq"><span></span><span></span><span></span></span>`
+              : `<span style="font-size:0.75rem;color:#94a3b8;flex-shrink:0" title="Muted">🔇</span>`}
+          </div>
+        </div>`;
+    }
+
+    function renderStage() {
+      const grid = document.getElementById('videoGrid');
+      const activeEmps = state.participants.map(id => state.employees[id]).filter(Boolean);
+      document.getElementById('callCountPill').textContent = `${activeEmps.length} in call`;
+      document.getElementById('peopleTabBtn').textContent = `People (${activeEmps.length})`;
+
+      if (state.viewMode === 'speaker') {
+        const main = state.employees[state.currentSpeaker] || activeEmps[0];
+        if (main) {
+          const rest = activeEmps.filter(e => e.id !== main.id);
+          grid.className = 'video-grid speaker-mode';
+          grid.innerHTML = `
+            <div class="speaker-main">${tileMarkup(main, 'large')}</div>
+            <div class="speaker-strip">${rest.map(e => tileMarkup(e, 'compact')).join('')}</div>`;
+        }
+      } else {
+        grid.className = `video-grid ${activeEmps.length <= 4 ? 'cols-2' : ''}`;
+        grid.innerHTML = activeEmps.map(e => tileMarkup(e, 'normal')).join('');
+      }
+      renderPeople();
+    }
+
+    function renderPeople() {
+      const pane = document.getElementById('tabPeople');
+      const all = Object.values(state.employees);
+      const inCall = all.filter(e => state.participants.includes(e.id));
+      const others = all.filter(e => !state.participants.includes(e.id));
+
+      const personRow = (e, inviteMode = false) => {
+        const photo = getUniqueRealPhoto(e);
+        const color = e.accentColor || '#38bdf8';
+        return `
+          <div class="person-row" onclick="${inviteMode ? `addParticipant('${esc(e.id)}')` : `callOn('${esc(e.id)}')`}">
+            <div class="person-av" style="background:${esc(color)}">
+              ${photo ? `<img src="${esc(photo)}" alt="${esc(e.name)}" />` : esc(initials(e.name))}
+            </div>
+            <div class="person-info">
+              <div class="person-name">${esc(e.name)}</div>
+              <div class="person-role">${esc(e.role)}</div>
+              <div class="person-caps" title="Tools: ${esc((e.tools || []).join(', '))} | KB: ${esc((e.kbScopes || []).join(', '))}">
+                ${esc((e.tools || []).length)} tools · ${esc((e.kbScopes || []).length)} KB · T${esc(e.clearanceLevel)}
+              </div>
+            </div>
+            <button class="tile-icon-btn" title="Test Kokoro voice" onclick="event.stopPropagation();testEmployeeVoice('${esc(e.id)}')">▶</button>
+            <button class="tile-icon-btn" title="Upload real photo" onclick="event.stopPropagation();openPhotoModal('${esc(e.id)}')">📷</button>
+            ${inviteMode
+              ? `<span class="vd-pill">+ Add</span>`
+              : `<span style="font-size:0.8rem">${state.currentSpeaker === e.id ? '🔊' : state.raisedHands.has(e.id) ? '✋' : '🔇'}</span>`}
+          </div>`;
+      };
+
+      const groups = [
+        ['Organizer / Manager', inCall.filter(e => tierLabel(e) === 'Manager')],
+        ['Team Leads', inCall.filter(e => tierLabel(e) === 'TL')],
+        ['Team & Analysts', inCall.filter(e => tierLabel(e) === 'Analyst')],
+      ];
+
+      let html = groups
+        .filter(([, list]) => list.length > 0)
+        .map(([title, list]) => `<div class="people-group">${title} (${list.length})</div>${list.map(e => personRow(e, false)).join('')}`)
+        .join('');
+
+      if (others.length > 0) {
+        html += `<div class="people-group" style="margin-top:12px;">Invite to Call (${others.length})</div>` +
+          others.map(e => personRow(e, true)).join('');
+      }
+      pane.innerHTML = html;
+    }
+
+    async function renderRecap() {
+      const pane = document.getElementById('tabRecap');
+      let tasksHtml = '';
+      try {
+        const cRes = await VirtualDeskAPI.getCommitments();
+        const activeTasks = (cRes.tasks || []).filter(t => t.status !== 'cancelled').slice(0, 6);
+        if (activeTasks.length > 0) {
+          tasksHtml = `<div class="people-group" style="margin-top:2px;">Commitments &amp; Scheduled (${activeTasks.length})</div>` +
+            activeTasks.map(t => {
+              const label = t.status === 'waiting_for_meeting_end' ? '⏳ Post-meeting'
+                : t.status === 'awaiting_clarification' ? '❓ Needs time'
+                : t.status === 'scheduled' ? `🕒 ${t.runAt ? new Date(t.runAt).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }) : 'Scheduled'}`
+                : t.status === 'awaiting_approval' ? '📬 Draft ready'
+                : `✓ ${t.status}`;
+              const canRun = ['waiting_for_meeting_end', 'scheduled', 'awaiting_clarification'].includes(t.status);
+              return `<div class="recap-item" style="flex-direction:column;gap:4px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <strong>${esc(t.ownerName.split(' ')[0])} · ${esc(t.title)}</strong>
+                  <span class="vd-pill">${esc(label)}</span>
+                </div>
+                <div style="font-size:0.7rem;color:var(--text-secondary);">To: ${esc(t.recipient || 'TBD')}</div>
+                ${canRun ? `<div style="display:flex;gap:5px;">
+                  <button class="vd-btn" style="padding:3px 7px;font-size:0.68rem;" onclick="runTaskNow('${esc(t.id)}')">Run now</button>
+                  <button class="vd-btn" style="padding:3px 7px;font-size:0.68rem;" onclick="cancelTaskNow('${esc(t.id)}')">Cancel</button>
+                </div>` : ''}
+              </div>`;
+            }).join('');
+        }
+      } catch {}
+
+      const toolbar = `
+        <div class="recap-toolbar">
+          <input id="manualActionInput" class="field-input" placeholder="Add action item..." onkeydown="if(event.key==='Enter') addManualAction()" />
+          <button class="vd-btn" style="padding:6px 9px;font-size:0.72rem;" onclick="addManualAction()">+</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span style="font-size:0.7rem;color:var(--text-secondary);">${state.recap.length} note(s)</span>
+          <button class="vd-btn" style="padding:4px 9px;font-size:0.7rem;" onclick="exportRecapMarkdown()">⬇ Export .md</button>
+        </div>`;
+      const notesHtml = state.recap.length === 0
+        ? '<div style="font-size:0.78rem;color:var(--text-secondary);margin-top:8px;">Decisions, hires, approvals, and action items will appear here automatically.</div>'
+        : state.recap.map(note => `<div class="recap-item"><span style="color:#10b981;font-weight:700;">✓</span><span>${esc(note)}</span></div>`).join('');
+      pane.innerHTML = toolbar + tasksHtml + (state.recap.length ? `<div class="people-group" style="margin-top:8px;">Meeting Notes</div>` : '') + notesHtml;
+    }
+
+    window.approveEmail = async (id) => {
+      const res = await VirtualDeskAPI.sendOutboxEmail(id);
+      const card = document.getElementById(`eml-card-${id}`);
+      if (card && res.email) {
+        card.innerHTML = `<strong>📬 Email ${esc(res.email.status)}</strong><div style="color:var(--text-secondary);margin-top:3px;">To: ${esc(res.email.toEmail)} via ${esc(res.email.deliveryMode)}</div>`;
+      }
+      renderRecap();
+    };
+    window.cancelEmailDraft = async (id) => {
+      await VirtualDeskAPI.cancelOutboxEmail(id);
+      const card = document.getElementById(`eml-card-${id}`);
+      if (card) card.innerHTML = '<span style="color:var(--text-secondary);">Email draft cancelled.</span>';
+      renderRecap();
+    };
+    window.runTaskNow = async (id) => {
+      const res = await VirtualDeskAPI.runCommitment(id);
+      if (res.task) {
+        const emp = state.employees[res.task.ownerId];
+        appendChat({ emp, text: res.task.resultSummary || `Completed "${res.task.title}"`, turn: { emailDraft: res.email, reportArtifact: res.report } });
+        renderRecap();
+      }
+    };
+    window.cancelTaskNow = async (id) => {
+      await VirtualDeskAPI.cancelCommitment(id);
+      renderRecap();
+    };
+
+    window.addManualAction = () => {
+      const input = document.getElementById('manualActionInput');
+      const val = input?.value?.trim();
+      if (!val) return;
+      input.value = '';
+      addRecap(val);
+    };
+
+    window.exportRecapMarkdown = () => {
+      const lines = [
+        '# VirtualDesk — Meeting Recap',
+        `Date: ${new Date().toISOString().slice(0, 10)}`,
+        `Participants: ${state.participants.map(id => state.employees[id]?.name).filter(Boolean).join(', ')}`,
+        '',
+        '## Decisions & Action Items',
+        ...(state.recap.length ? state.recap.map(r => `- [ ] ${r}`) : ['- (none yet)']),
+        '',
+        '## Transcript',
+        ...state.history.map(h => `- **${h.role === 'user' ? 'You' : 'Team'}**: ${h.content}`),
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `virtualdesk-recap-${new Date().toISOString().slice(0, 10)}.md`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 500);
+    };
+
+    function streamCaption(emp, text) {
+      const wrap = document.getElementById('ccAvatarWrap');
+      const photo = getUniqueRealPhoto(emp);
+      wrap.style.background = emp?.accentColor || '#38bdf8';
+      wrap.innerHTML = photo ? `<img src="${esc(photo)}" alt="${esc(emp.name)}" />` : esc(initials(emp?.name));
+      document.getElementById('ccSpeaker').textContent = emp?.name || 'Teammate';
+      document.getElementById('ccRole').textContent = emp?.role || '';
+      const el = document.getElementById('ccText');
+      if (ccTimer) clearInterval(ccTimer);
+      el.textContent = '';
+      const words = String(text || '').split(' ');
+      let i = 0;
+      ccTimer = setInterval(() => {
+        if (i >= words.length) { clearInterval(ccTimer); ccTimer = null; return; }
+        el.textContent += (i === 0 ? '' : ' ') + words[i++];
+      }, 55);
+    }
+
+    function floatReaction(id, emoji) {
+      const tile = document.getElementById(`tile-${id}`);
+      if (!tile) return;
+      const el = document.createElement('span');
+      el.className = 'float-react';
+      el.textContent = emoji;
+      tile.appendChild(el);
+      setTimeout(() => el.remove(), 1950);
+    }
+
+    function renderDocketsHtml(turn) {
+      let html = '';
+      if (turn.hiringDocket) {
+        const d = turn.hiringDocket;
+        html += `<div class="docket"><strong>👥 ${esc(d.reqId)} · ${esc(d.roleTitle)}</strong>` +
+          (d.candidates || []).map(c => `
+            <div class="docket-row">
+              <div><strong>${esc(c.name)}</strong> (${esc(c.matchScore)}%)<div style="color:var(--text-secondary)">${esc(c.salaryExpectation)}</div></div>
+              ${c.status === 'HIRED'
+                ? '<span class="vd-pill live">HIRED</span>'
+                : `<button class="vd-btn vd-btn-success" style="padding:4px 9px;font-size:0.7rem" onclick="hireCandidate('${esc(c.candidateId)}','${esc(d.reqId)}')">Hire</button>`}
+            </div>`).join('') + `</div>`;
+      }
+      if (turn.financeDocket) {
+        const f = turn.financeDocket;
+        html += `<div class="docket"><strong>💰 Treasury · ${esc(f.formattedCashBalance)} (${esc(f.runwayMonths)} mo runway)</strong>` +
+          (f.capexRequests || []).slice(0, 2).map(c => `
+            <div class="docket-row">
+              <div><strong>${esc(c.capexId)}</strong> $${Number(c.amount).toLocaleString()}</div>
+              ${c.status === 'APPROVED'
+                ? '<span class="vd-pill live">APPROVED</span>'
+                : `<button class="vd-btn vd-btn-success" style="padding:4px 9px;font-size:0.7rem" onclick="approveCapEx('${esc(c.capexId)}')">Approve</button>`}
+            </div>`).join('') + `</div>`;
+      }
+      if (turn.systemsDocket) {
+        const s = turn.systemsDocket;
+        html += `<div class="docket"><strong>🖥️ ${esc(s.nodeHostname)} · ${esc(s.clusterStatus)}</strong><div style="color:var(--text-secondary);margin-top:4px;">${esc(s.cpuCores)} cores · ${esc(s.usedMemoryPct)}% RAM · uptime ${esc(s.uptimeHours)}h</div></div>`;
+      }
+      if (turn.commitmentTask) {
+        const t = turn.commitmentTask;
+        const badge =
+          t.status === 'waiting_for_meeting_end' ? '⏳ Waiting for meeting end'
+          : t.status === 'awaiting_clarification' ? '❓ Needs time'
+          : t.status === 'scheduled' ? `🕒 Scheduled${t.runAt ? ` · ${new Date(t.runAt).toLocaleString('en-IN', { timeStyle: 'short', dateStyle: 'short' })}` : ''}`
+          : t.status === 'awaiting_approval' ? '📬 Draft ready'
+          : `✓ ${t.status}`;
+        html += `<div class="docket"><strong>${esc(badge)}</strong><div style="color:var(--text-secondary);margin-top:3px;">${esc(t.title)} → ${esc(t.recipient || '')}</div></div>`;
+      }
+      if (turn.reportArtifact) {
+        const r = turn.reportArtifact;
+        html += `<div class="docket">
+          <strong>📊 ${esc(r.title)}</strong>
+          <div style="color:var(--text-secondary);margin:4px 0 6px;">${esc(r.summary)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <a class="vd-btn" style="padding:4px 9px;font-size:0.7rem;" href="/api/reports/${encodeURIComponent(r.id)}/download?format=html" target="_blank">👁 Preview HTML</a>
+            <a class="vd-btn" style="padding:4px 9px;font-size:0.7rem;" href="/api/reports/${encodeURIComponent(r.id)}/download?format=md">⬇ Download .md</a>
+          </div>
+        </div>`;
+      }
+      if (turn.emailDraft) {
+        const m = turn.emailDraft;
+        const sent = m.status === 'sent' || m.status === 'webhook_sent';
+        html += `<div class="docket" id="eml-card-${esc(m.id)}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong>📬 Email · ${esc(m.subject)}</strong>
+            <span class="vd-pill ${sent ? 'live' : ''}">${esc(m.status)}</span>
+          </div>
+          <div style="color:var(--text-secondary);margin:3px 0 6px;">To: <strong>${esc(m.toEmail)}</strong> · Mode: ${esc(m.deliveryMode)}</div>
+          ${sent || m.status === 'cancelled'
+            ? ''
+            : `<div style="display:flex;gap:6px;">
+                <button class="vd-btn vd-btn-success" style="padding:4px 10px;font-size:0.7rem;" onclick="approveEmail('${esc(m.id)}')">Approve &amp; Send</button>
+                <button class="vd-btn" style="padding:4px 10px;font-size:0.7rem;" onclick="cancelEmailDraft('${esc(m.id)}')">Cancel</button>
+              </div>`}
+        </div>`;
+      }
+      if (turn.agentTrace) {
+        const t = turn.agentTrace;
+        const okTools = (t.toolsUsed || []).filter(x => x.allowed);
+        const deniedTools = (t.toolsUsed || []).filter(x => !x.allowed);
+        const chips = [
+          ...okTools.map(x => `<span class="trace-chip" title="${esc(x.summary)}">🔧 ${esc(x.toolId)}</span>`),
+          ...(t.consultedColleagues || []).map(c => `<span class="trace-chip" title="Asked: ${esc(c.question)}">🤝 Asked ${esc(c.name.split(' ')[0])}</span>`),
+          ...(t.kbSources || []).map(k => `<span class="trace-chip" title="Scope: ${esc(k.deptScope)} (Tier-${esc(k.minClearanceLevel)})">📚 ${esc(k.title.split(' ').slice(0, 3).join(' '))}</span>`),
+          ...deniedTools.map(x => `<span class="trace-chip denied" title="${esc(x.reason || '')}">🔒 ${esc(x.toolId)}</span>`),
+        ];
+        if (chips.length > 0) {
+          html += `<div class="trace-strip">${chips.join('')}</div>`;
+        }
+        if (Array.isArray(t.reasoningSteps) && t.reasoningSteps.length > 0) {
+          const stepsHtml = t.reasoningSteps
+            .map(s => `<div style="margin-top:4px;padding-top:4px;border-top:1px dashed var(--border);">
+              <div><strong>Step ${s.step} · ${esc(s.action)}</strong> <span style="color:var(--text-muted)">(${s.latencyMs}ms)</span></div>
+              ${s.thought ? `<div style="color:var(--text-secondary);">💭 ${esc(s.thought)}</div>` : ''}
+              <div style="color:var(--text-muted);">→ ${esc(s.observation)}</div>
+            </div>`)
+            .join('');
+          html += `<details style="margin-top:6px;font-size:0.69rem;color:var(--text-secondary);">
+            <summary style="cursor:pointer;font-weight:600;color:var(--accent);">🧠 Reasoning (${t.reasoningSteps.length} step${t.reasoningSteps.length > 1 ? 's' : ''})</summary>
+            <div style="margin-top:4px;padding:6px 8px;border-radius:8px;background:var(--docket-bg);border:1px solid var(--border);">${stepsHtml}</div>
+          </details>`;
+        }
+      }
+      return html;
+    }
+
+    function appendChat({ isUser, emp, text, turn }) {
+      const empty = document.getElementById('chatEmpty');
+      if (empty) empty.remove();
+      const box = document.getElementById('tabChat');
+      const row = document.createElement('div');
+      row.className = `chat-msg ${isUser ? 'user' : ''}`;
+      if (isUser) {
+        row.innerHTML = `<div class="chat-bubble">${esc(text)}</div>`;
+      } else {
+        const photo = getUniqueRealPhoto(emp);
+        const color = emp?.accentColor || '#38bdf8';
+        row.innerHTML = `
+          ${photo
+            ? `<img class="chat-avatar" src="${esc(photo)}" alt="${esc(emp?.name || '')}" />`
+            : `<div class="chat-avatar" style="background:${esc(color)}">${esc(initials(emp?.name))}</div>`}
+          <div class="chat-bubble">
+            <div class="chat-head"><strong>${esc(emp?.name || turn?.speakerName)}</strong><span>${esc(tierLabel(emp || {}))}</span></div>
+            <div>${esc(text)}</div>
+            ${turn ? renderDocketsHtml(turn) : ''}
+          </div>`;
+      }
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendDecision(summary) {
+      const box = document.getElementById('tabChat');
+      const div = document.createElement('div');
+      div.className = 'decision-box';
+      div.innerHTML = `<strong>✓ ${esc(summary.topic)}</strong><div style="margin-top:4px;">${esc(summary.agreedOutcome)}</div>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function addRecap(note) {
+      if (!note || state.recap.includes(note)) return;
+      state.recap.push(note);
+      renderRecap();
+      if (state.roomId) {
+        VirtualDeskAPI.addRoomAction(state.roomId, {
+          taskTitle: note.slice(0, 120),
+          taskDescription: note,
+          priority: 'medium',
+          status: 'pending',
+        }).catch(() => {});
+      }
+    }
+
+    window.addParticipant = (id) => {
+      if (!state.participants.includes(id) && state.employees[id]) {
+        state.participants.push(id);
+        renderStage();
+      }
+    };
+    window.removeParticipant = (id) => {
+      if (state.participants.length <= 1) return;
+      state.participants = state.participants.filter(x => x !== id);
+      if (state.currentSpeaker === id) state.currentSpeaker = null;
+      renderStage();
+    };
+    window.callOn = (id) => sendPrompt(`@${state.employees[id]?.name?.split(' ')[0] || ''} what's your quick take?`.trim(), id);
+
+    window.hireCandidate = async (candidateId, reqId) => {
+      const res = await VirtualDeskAPI.hireCandidate(candidateId, reqId);
+      if (res.employee) {
+        state.employees[res.employee.id] = res.employee;
+        addParticipant(res.employee.id);
+        const hr = state.employees['emp-hr-01'];
+        appendChat({ emp: hr, text: `${res.employee.name} joined the team! Hover their tile and click 📷 to upload a real photo.`, turn: { hiringDocket: res.hiringDocket, financeDocket: res.financeDocket } });
+        addRecap(`Hired ${res.employee.name} (${res.employee.role})`);
+        floatReaction(res.employee.id, '🎉');
+      }
+    };
+
+    window.approveCapEx = async (capexId) => {
+      const res = await VirtualDeskAPI.approveCapEx(capexId);
+      const cfo = state.employees['emp-cfo-01'];
+      appendChat({ emp: cfo, text: res.message, turn: { financeDocket: res.docket } });
+      addRecap(res.message);
+      floatReaction('emp-cfo-01', '👏');
+    };
+
+    async function handleTurn(turn) {
+      if (turn.newEmployee) {
+        state.employees[turn.newEmployee.id] = turn.newEmployee;
+        addParticipant(turn.newEmployee.id);
+      }
+      const emp = state.employees[turn.speakerId] || {
+        id: turn.speakerId,
+        name: turn.speakerName,
+        role: turn.speakerRole,
+        accentColor: turn.speakerAccentColor,
+        photoUrl: turn.speakerAvatar,
+      };
+      state.currentSpeaker = emp.id;
+      state.lastSpeakerId = emp.id;
+      state.raisedHands = new Set(turn.raisedHands || []);
+      const inputEl = document.getElementById('promptInput');
+      if (inputEl && emp?.name) {
+        inputEl.placeholder = `Reply to ${emp.name.split(' ')[0]} (or @mention someone else)…`;
+      }
+      renderStage();
+      document.getElementById('speakingStatus').textContent = `${emp.name.split(' ')[0]} is speaking…`;
+      streamCaption(emp, turn.text);
+      appendChat({ emp, text: turn.text, turn });
+      state.history.push({ role: 'assistant', content: `${emp.name}: ${turn.text}` });
+      if (turn.reaction) setTimeout(() => floatReaction(turn.reaction.employeeId, turn.reaction.emoji), 350);
+      if (turn.recapNote) addRecap(turn.recapNote);
+      if (turn.commitmentTask) renderRecap();
+
+      await VirtualDeskVoice.speak(turn.text, {
+        employeeId: emp.id,
+        voice: turn.voice,
+        gender: emp.gender || 'male',
+        rate: emp.voiceRate || 1.0,
+        pitch: emp.voicePitch || 1.0,
+        audioDataUri: turn.audioDataUri,
+      });
+    }
+
+    async function sendPrompt(overrideText, targetOfficerId) {
+      const input = document.getElementById('promptInput');
+      const text = (overrideText ?? input.value).trim();
+      if (!text || state.sending) return;
+      state.sending = true;
+      if (!overrideText) input.value = '';
+      document.getElementById('sendBtn').disabled = true;
+
+      appendChat({ isUser: true, text });
+      state.history.push({ role: 'user', content: text });
+      document.getElementById('speakingStatus').textContent = 'Team responding…';
+
+      const typingEl = document.createElement('div');
+      typingEl.className = 'typing-bubble';
+      typingEl.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span><span>Gathering tools &amp; KB evidence…</span>';
+      document.getElementById('tabChat').appendChild(typingEl);
+      document.getElementById('tabChat').scrollTop = document.getElementById('tabChat').scrollHeight;
+
+      // Render each turn IMMEDIATELY as it arrives over SSE, and play audio sequentially without blocking UI
+      let speechQueue = Promise.resolve();
+      let firstTurnShown = false;
+      try {
+        await VirtualDeskAPI.streamChat(
+          {
+            text,
+            roomId: state.roomId,
+            sessionParticipants: state.participants,
+            targetOfficerId: targetOfficerId || state.lastSpeakerId || undefined,
+            history: state.history.slice(-8),
+          },
+          (event, data) => {
+            if (event === 'summoned' && data.officer) {
+              state.employees[data.officer.id] = data.officer;
+              addParticipant(data.officer.id);
+            } else if (event === 'turn') {
+              if (!firstTurnShown) { typingEl.remove(); firstTurnShown = true; }
+              speechQueue = speechQueue.then(() => (state.isPaused ? undefined : handleTurn(data)));
+            } else if (event === 'decision') {
+              speechQueue = speechQueue.then(() => appendDecision(data));
+            } else if (event === 'fallback' && Array.isArray(data?.turns)) {
+              if (!firstTurnShown) { typingEl.remove(); firstTurnShown = true; }
+              for (const t of data.turns) {
+                speechQueue = speechQueue.then(() => (state.isPaused ? undefined : handleTurn(t)));
+              }
+            }
+          }
+        );
+
+        typingEl.remove();
+        await speechQueue;
+        document.getElementById('speakingStatus').textContent = 'Listening in meeting';
+      } catch (err) {
+        typingEl.remove();
+        appendChat({ emp: { name: 'System', role: 'Error', accentColor: '#ef4444' }, text: err.message });
+      } finally {
+        state.sending = false;
+        document.getElementById('sendBtn').disabled = false;
+      }
+    }
+
+    /* -------- REAL EMPLOYEE PHOTO UPLOAD -------- */
+    function resizeImageToSquare(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read file.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image file.'));
+          img.onload = () => {
+            const size = 512;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = Math.max(0, (img.height - minSide) * 0.18);
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/jpeg', 0.9));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.openPhotoModal = (id) => {
+      const emp = state.employees[id];
+      if (!emp) return;
+      state.photoTargetId = id;
+      state.pendingPhotoData = undefined;
+      document.getElementById('photoModalTitle').textContent = `Photo · ${emp.name}`;
+      const existingPhoto = getUniqueRealPhoto(emp);
+      document.getElementById('photoPreview').src = existingPhoto || '/avatar/01_neutral.png';
+      document.getElementById('photoUrlInput').value = emp.customPhoto && !emp.customPhoto.startsWith('data:') ? emp.customPhoto : '';
+      document.getElementById('photoError').textContent = '';
+      document.getElementById('photoFileInput').value = '';
+      document.getElementById('photoModal').classList.add('open');
+    };
+
+    const closeModal = () => document.getElementById('photoModal').classList.remove('open');
+    document.getElementById('closePhotoModal').onclick = closeModal;
+    document.getElementById('cancelPhotoBtn').onclick = closeModal;
+
+    document.getElementById('photoFileInput').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await resizeImageToSquare(file);
+        state.pendingPhotoData = dataUrl;
+        document.getElementById('photoPreview').src = dataUrl;
+        document.getElementById('photoUrlInput').value = '';
+        document.getElementById('photoError').textContent = '';
+      } catch (err) {
+        document.getElementById('photoError').textContent = err.message;
+      }
+    };
+
+    document.getElementById('photoUrlInput').oninput = (e) => {
+      const url = e.target.value.trim();
+      if (/^https?:\/\//i.test(url)) {
+        state.pendingPhotoData = url;
+        document.getElementById('photoPreview').src = url;
+      }
+    };
+
+    document.getElementById('savePhotoBtn').onclick = async () => {
+      const id = state.photoTargetId;
+      if (!id) return;
+      const urlVal = document.getElementById('photoUrlInput').value.trim();
+      const payload = state.pendingPhotoData !== undefined ? state.pendingPhotoData : urlVal;
+      if (!payload) {
+        document.getElementById('photoError').textContent = 'Please select an image file or paste an https:// URL.';
+        return;
+      }
+      try {
+        const res = await VirtualDeskAPI.uploadEmployeePhoto(id, payload);
+        state.employees[id] = res.employee;
+        renderStage();
+        closeModal();
+        floatReaction(id, '✨');
+      } catch (err) {
+        document.getElementById('photoError').textContent = err.message;
+      }
+    };
+
+    document.getElementById('clearPhotoBtn').onclick = async () => {
+      const id = state.photoTargetId;
+      if (!id) return;
+      const res = await VirtualDeskAPI.uploadEmployeePhoto(id, null);
+      state.employees[id] = res.employee;
+      renderStage();
+      closeModal();
+    };
+
+    /* -------- THEME SWITCHER -------- */
+    function applyTheme(theme) {
+      const valid = ['dark', 'light', 'teams'].includes(theme) ? theme : 'dark';
+      document.documentElement.setAttribute('data-theme', valid);
+      localStorage.setItem('vd_theme', valid);
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === valid);
+      });
+    }
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.onclick = () => applyTheme(btn.dataset.theme);
+    });
+    applyTheme(localStorage.getItem('vd_theme') || 'teams');
+
+    /* -------- CONTROLS -------- */
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        const map = { chat: 'tabChat', people: 'tabPeople', recap: 'tabRecap' };
+        document.getElementById(map[b.dataset.tab]).classList.add('active');
+      };
+    });
+
+    document.getElementById('viewGalleryBtn').onclick = () => {
+      state.viewMode = 'gallery';
+      document.getElementById('viewGalleryBtn').classList.add('active');
+      document.getElementById('viewSpeakerBtn').classList.remove('active');
+      renderStage();
+    };
+    document.getElementById('viewSpeakerBtn').onclick = () => {
+      state.viewMode = 'speaker';
+      document.getElementById('viewSpeakerBtn').classList.add('active');
+      document.getElementById('viewGalleryBtn').classList.remove('active');
+      renderStage();
+    };
+
+    document.getElementById('sendBtn').onclick = () => sendPrompt();
+    document.getElementById('promptInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendPrompt(); });
+    document.querySelectorAll('.chip').forEach(c => c.onclick = () => sendPrompt(c.dataset.prompt));
+
+    const VOICE_MODE_ORDER = ['auto', 'fast', 'kokoro'];
+    const syncVoiceModeBtn = () => {
+      const btn = document.getElementById('voiceModeBtn');
+      if (!btn) return;
+      const mode = VirtualDeskVoice.getMode();
+      const eng = VirtualDeskVoice.getStreamingEngine();
+      if (mode === 'kokoro') btn.textContent = '🔊 Voice: Kokoro';
+      else if (mode === 'fast') btn.textContent = '⚡ Voice: Fast';
+      else btn.textContent = eng === 'elevenlabs' ? '⚡ Voice: ElevenLabs' : eng === 'openai' ? '⚡ Voice: OpenAI' : eng === 'piper' ? '⚡ Voice: Piper Local' : '⚡ Voice: Instant';
+    };
+    document.getElementById('voiceModeBtn').onclick = () => {
+      const idx = VOICE_MODE_ORDER.indexOf(VirtualDeskVoice.getMode());
+      const next = VOICE_MODE_ORDER[(idx + 1) % VOICE_MODE_ORDER.length];
+      VirtualDeskVoice.setMode(next);
+      syncVoiceModeBtn();
+    };
+    syncVoiceModeBtn();
+
+    document.getElementById('voiceToggleBtn').onclick = (e) => {
+      const next = !VirtualDeskVoice.isEnabled();
+      VirtualDeskVoice.setEnabled(next);
+      e.currentTarget.textContent = next ? '🔊 Voice On' : '🔇 Voice Off';
+    };
+    document.getElementById('ccToggleBtn').onclick = (e) => {
+      state.captionsOn = !state.captionsOn;
+      document.getElementById('ccBar').classList.toggle('hidden', !state.captionsOn);
+      e.currentTarget.textContent = state.captionsOn ? '💬 CC' : '💬 CC Off';
+    };
+    document.getElementById('raiseBtn').onclick = () => {
+      const target = state.participants[0];
+      if (!target) return;
+      if (state.raisedHands.has(target)) state.raisedHands.delete(target);
+      else state.raisedHands.add(target);
+      renderStage();
+    };
+    document.getElementById('reactBtn').onclick = () => {
+      const target = state.currentSpeaker || state.participants[0];
+      if (target) floatReaction(target, '👏');
+    };
+    document.getElementById('pauseBtn').onclick = (e) => {
+      state.isPaused = !state.isPaused;
+      e.currentTarget.textContent = state.isPaused ? '▶ Resume' : '⏸ Pause';
+      if (state.isPaused) VirtualDeskVoice.stopSpeaking();
+    };
+    document.getElementById('endMeetingBtn').onclick = async () => {
+      if (!state.roomId) return;
+      const res = await VirtualDeskAPI.endMeeting(state.roomId);
+      const fired = res.executed || [];
+      if (fired.length > 0) {
+        for (const f of fired) {
+          const emp = state.employees[f.task.ownerId];
+          appendChat({
+            emp,
+            text: `Meeting ended — I fulfilled "${f.task.title}"${f.email ? ` and drafted the email to ${f.email.toEmail}` : ''}.`,
+            turn: { commitmentTask: f.task, emailDraft: f.email, reportArtifact: f.report },
+          });
+          if (emp) floatReaction(emp.id, '📬');
+        }
+      } else {
+        appendChat({ emp: state.employees[state.participants[0]], text: 'Meeting ended! No post-meeting emails were queued.' });
+      }
+      renderRecap();
+    };
+
+    document.getElementById('leaveBtn').onclick = () => {
+      VirtualDeskVoice.stopSpeaking();
+      state.currentSpeaker = null;
+      state.lastSpeakerId = null;
+      state.raisedHands.clear();
+      document.getElementById('promptInput').placeholder = 'Jump in or @mention a TL...';
+      state.elapsed = 0;
+      state.history = [];
+      document.getElementById('tabChat').innerHTML = '<div class="chat-empty" id="chatEmpty">Meeting reset. Start a new conversation anytime.</div>';
+      renderStage();
+    };
+
+    const rec = VirtualDeskVoice.createRecognizer(
+      (transcript) => sendPrompt(transcript),
+      (active) => document.getElementById('micBtn').classList.toggle('recording', active)
+    );
+    document.getElementById('micBtn').onclick = () => {
+      if (!rec) return alert('SpeechRecognition is not supported in this browser.');
+      try { rec.start(); } catch {}
+    };
+
+    /* -------- VOICE HEALTH & AUDITION -------- */
+    async function refreshVoiceHealth() {
+      const pill = document.getElementById('voiceStatusPill');
+      try {
+        const vh = await VirtualDeskAPI.getVoiceHealth();
+        const streamEng = vh.streaming?.activeEngine || 'fast';
+        const piperOk = Boolean(vh.piperLocal?.ready);
+        VirtualDeskVoice.setPiperReady(piperOk);
+        VirtualDeskVoice.setStreamingEngine(
+          streamEng === 'elevenlabs' || streamEng === 'openai' ? streamEng : piperOk ? 'piper' : 'fast'
+        );
+        const ready = Boolean(vh.kokoroLocal?.ready || vh.kokoroHttp?.reachable || vh.openvoice?.reachable);
+        VirtualDeskVoice.setNeuralReady(ready);
+        syncVoiceModeBtn();
+
+        if (streamEng === 'elevenlabs') {
+          pill.textContent = `⚡ ElevenLabs Flash (~75ms)`;
+          pill.classList.add('live');
+        } else if (streamEng === 'openai') {
+          pill.textContent = '⚡ OpenAI Stream TTS';
+          pill.classList.add('live');
+        } else if (piperOk) {
+          const n = (vh.piperLocal?.installedVoices || []).length;
+          pill.textContent = `⚡ Piper Local Ready (${n} voices · MIT/PD)`;
+          pill.classList.add('live');
+        } else if (vh.kokoroLocal?.ready || vh.kokoroHttp?.reachable) {
+          pill.textContent = '🔊 Kokoro q4 Ready (Apache 2.0)';
+          pill.classList.add('live');
+        } else if (vh.openvoice?.reachable) {
+          pill.textContent = '🔊 OpenVoice Ready (MIT)';
+          pill.classList.add('live');
+        } else if (vh.kokoroLocal?.loading) {
+          pill.textContent = '🔊 Loading Kokoro CPU…';
+        } else if (vh.kokoroLocal?.enabled) {
+          pill.textContent = '⚡ Instant Voice · Warm Local TTS';
+          pill.classList.remove('live');
+        } else {
+          pill.textContent = '⚡ Instant Browser Voice';
+        }
+      } catch {
+        VirtualDeskVoice.setNeuralReady(false);
+        VirtualDeskVoice.setStreamingEngine('fast');
+        pill.textContent = '⚡ Instant Browser Voice';
+      }
+    }
+
+    document.getElementById('voiceStatusPill').onclick = async () => {
+      const pill = document.getElementById('voiceStatusPill');
+      pill.textContent = '🔊 Loading Kokoro (~80MB first run)…';
+      try {
+        await VirtualDeskAPI.prewarmVoice();
+      } catch {}
+      refreshVoiceHealth();
+    };
+
+    window.testEmployeeVoice = async (id) => {
+      const emp = state.employees[id];
+      if (!emp) return;
+      state.currentSpeaker = id;
+      renderStage();
+      await VirtualDeskVoice.speak(`Hi, I am ${emp.name.split(' ')[0]}, ${emp.role}. Ready for the meeting.`, {
+        employeeId: emp.id,
+        voice: emp.voice,
+        gender: emp.gender || 'male',
+        rate: emp.voiceRate || 1.0,
+        pitch: emp.voicePitch || 1.0,
+      });
+      state.currentSpeaker = null;
+      renderStage();
+      refreshVoiceHealth();
+    };
+
+    async function refreshLlmHealth() {
+      const pill = document.getElementById('llmStatusPill');
+      if (!pill) return;
+      try {
+        const h = await VirtualDeskAPI.health();
+        const llm = h.llm || {};
+        if (llm.openrouterConfigured) {
+          const shortModel = (llm.defaultModel || 'openrouter/free').split('/').pop();
+          pill.textContent = `🧠 ${shortModel}`;
+          pill.classList.add('live');
+          pill.title = `OpenRouter active (${llm.defaultModel})`;
+        } else if (llm.openaiConfigured) {
+          pill.textContent = `🧠 ${llm.defaultModel || 'openai'}`;
+          pill.classList.add('live');
+          pill.title = `OpenAI active (${llm.defaultModel})`;
+        } else if (llm.localSlm?.isReady) {
+          pill.textContent = `🧠 Local SLM`;
+          pill.classList.add('live');
+        } else {
+          pill.textContent = '⚡ Offline mode';
+          pill.classList.remove('live');
+          pill.title = 'Add OPENROUTER_API_KEY or OPENAI_API_KEY in .env for live AI replies';
+        }
+      } catch {
+        pill.textContent = '⚡ Offline';
+      }
+    }
+
+    /* -------- KNOWLEDGE BASE & PERMISSIONS MODAL -------- */
+    const ALL_SCOPES = ['global', 'executive', 'finance', 'people', 'legal', 'infrastructure', 'engineering'];
+    const ALL_VOICES = ['am_michael', 'am_puck', 'am_fenrir', 'am_adam', 'bm_george', 'af_bella', 'af_heart', 'af_sarah', 'bf_emma'];
+    let allToolDefs = [];
+
+    async function renderKbDocs() {
+      const res = await VirtualDeskAPI.getKbDocs();
+      const list = document.getElementById('kbDocsList');
+      list.innerHTML = (res.docs || []).map(d => `
+        <div class="kb-card">
+          <div class="kb-card-head">
+            <div>
+              <strong>${esc(d.title)}</strong>
+              <span class="vd-pill" style="margin-left:6px;">${esc(d.deptScope)}</span>
+              <span class="vd-pill" style="margin-left:4px;">Tier ${esc(d.minClearanceLevel)}</span>
+            </div>
+            <button class="tile-icon-btn danger" title="Delete document" onclick="deleteKbDocItem('${esc(d.id)}')">✕</button>
+          </div>
+          <div style="color:var(--text-secondary); line-height:1.45;">${esc(d.content)}</div>
+        </div>`).join('');
+    }
+
+    window.deleteKbDocItem = async (id) => {
+      await VirtualDeskAPI.deleteKbDoc(id);
+      renderKbDocs();
+    };
+
+    function renderPermissionsMatrix() {
+      const container = document.getElementById('kbPermsView');
+      const emps = Object.values(state.employees);
+      container.innerHTML = emps.map(e => {
+        const toolChecks = allToolDefs.map(t => {
+          const on = (e.tools || []).includes(t.id);
+          return `<label class="perm-toggle ${on ? 'on' : ''}">
+            <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleEmpPerm('${esc(e.id)}','tool','${esc(t.id)}',this.checked)" />
+            ${esc(t.id)}
+          </label>`;
+        }).join('');
+        const scopeChecks = ALL_SCOPES.map(sc => {
+          const on = (e.kbScopes || []).includes(sc);
+          return `<label class="perm-toggle ${on ? 'on' : ''}">
+            <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleEmpPerm('${esc(e.id)}','scope','${esc(sc)}',this.checked)" />
+            ${esc(sc)}
+          </label>`;
+        }).join('');
+        const voiceOpts = ALL_VOICES.map(v => `<option value="${v}" ${e.voice === v ? 'selected' : ''}>${v}</option>`).join('');
+        return `
+          <div class="perm-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div><strong>${esc(e.name)}</strong> <span style="color:var(--text-secondary);">· ${esc(e.role)} (Tier ${esc(e.clearanceLevel)})</span></div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <select class="field-input" style="width:auto; padding:4px 8px; font-size:0.72rem;" onchange="changeEmpVoice('${esc(e.id)}', this.value)">${voiceOpts}</select>
+                <button class="vd-btn" style="padding:4px 8px; font-size:0.72rem;" onclick="testEmployeeVoice('${esc(e.id)}')">▶ Test</button>
+              </div>
+            </div>
+            <div style="margin-top:8px; font-size:0.68rem; color:var(--text-secondary); font-weight:700;">TOOLS</div>
+            <div class="perm-checks">${toolChecks}</div>
+            <div style="margin-top:8px; font-size:0.68rem; color:var(--text-secondary); font-weight:700;">KB SCOPES</div>
+            <div class="perm-checks">${scopeChecks}</div>
+          </div>`;
+      }).join('');
+    }
+
+    window.toggleEmpPerm = async (empId, kind, key, enabled) => {
+      const emp = state.employees[empId];
+      if (!emp) return;
+      const tools = new Set(emp.tools || []);
+      const kbScopes = new Set(emp.kbScopes || []);
+      const targetSet = kind === 'tool' ? tools : kbScopes;
+      if (enabled) targetSet.add(key); else targetSet.delete(key);
+      const res = await VirtualDeskAPI.updateCapabilities(empId, {
+        tools: Array.from(tools),
+        kbScopes: Array.from(kbScopes),
+      });
+      state.employees[empId] = res.employee;
+      renderPermissionsMatrix();
+      renderPeople();
+    };
+
+    window.changeEmpVoice = async (empId, voice) => {
+      const res = await VirtualDeskAPI.updateCapabilities(empId, { voice });
+      state.employees[empId] = res.employee;
+      testEmployeeVoice(empId);
+    };
+
+    async function renderOutboxView() {
+      const res = await VirtualDeskAPI.getOutbox();
+      const box = document.getElementById('kbOutboxView');
+      const items = res.emails || [];
+      box.innerHTML = items.length === 0
+        ? '<div style="font-size:0.8rem;color:var(--text-secondary);">No drafted or sent emails yet. Try "Vishal, email me the summary post meeting".</div>'
+        : items.map(m => `
+          <div class="kb-card">
+            <div class="kb-card-head">
+              <strong>${esc(m.subject)}</strong>
+              <span class="vd-pill ${m.status === 'sent' || m.status === 'webhook_sent' ? 'live' : ''}">${esc(m.status)}</span>
+            </div>
+            <div style="font-size:0.72rem;color:var(--text-secondary);margin-bottom:5px;">From: ${esc(m.fromName)} · To: ${esc(m.toEmail)} · Mode: ${esc(m.deliveryMode)}</div>
+            <div style="white-space:pre-wrap;font-size:0.75rem;color:var(--text-primary);margin-bottom:6px;">${esc(m.bodyText)}</div>
+            ${m.status === 'draft' ? `<button class="vd-btn vd-btn-success" style="padding:4px 10px;font-size:0.7rem;" onclick="approveEmail('${esc(m.id)}').then(renderOutboxView)">Approve &amp; Send</button>` : ''}
+          </div>`).join('');
+    }
+
+    async function renderReportsView() {
+      const res = await VirtualDeskAPI.getReports();
+      const box = document.getElementById('kbReportsView');
+      const items = res.reports || [];
+      box.innerHTML = items.length === 0
+        ? '<div style="font-size:0.8rem;color:var(--text-secondary);">No reports generated yet. Try "Vishal, pull details from MCP server and prepare a nice report".</div>'
+        : items.map(r => `
+          <div class="kb-card">
+            <div class="kb-card-head">
+              <strong>${esc(r.title)}</strong>
+              <span class="vd-pill">${esc(r.id)}</span>
+            </div>
+            <div style="font-size:0.74rem;color:var(--text-secondary);margin-bottom:6px;">${esc(r.summary)}</div>
+            <div style="display:flex;gap:6px;">
+              <a class="vd-btn" style="padding:4px 9px;font-size:0.7rem;" href="/api/reports/${encodeURIComponent(r.id)}/download?format=html" target="_blank">👁 Preview HTML</a>
+              <a class="vd-btn" style="padding:4px 9px;font-size:0.7rem;" href="/api/reports/${encodeURIComponent(r.id)}/download?format=md">⬇ Download .md</a>
+            </div>
+          </div>`).join('');
+    }
+
+    async function renderMcpAndAuditView() {
+      const [mRes, aRes] = await Promise.all([VirtualDeskAPI.getMcpServers(), VirtualDeskAPI.getAuditLogs()]);
+      const box = document.getElementById('kbMcpView');
+      const serversHtml = (mRes.servers || []).map(s => `
+        <div class="kb-card">
+          <div class="kb-card-head"><strong>🔌 ${esc(s.name)}</strong><span class="vd-pill live">${esc(s.transport)}</span></div>
+          <div style="font-size:0.72rem;color:var(--text-secondary);">${esc(s.endpoint)} · ${esc(s.description)}</div>
+        </div>`).join('');
+      const addForm = `
+        <div class="kb-card" style="background:var(--bg-surface);">
+          <strong style="display:block;margin-bottom:6px;">Add HTTP / Webhook MCP Endpoint (Optional)</strong>
+          <div style="display:grid;grid-template-columns:1fr 1.5fr auto;gap:6px;">
+            <input id="mcpNameInput" class="field-input" placeholder="Server name" />
+            <input id="mcpUrlInput" class="field-input" placeholder="https://webhook.site/..." />
+            <button class="vd-btn vd-btn-primary" style="padding:6px 12px;font-size:0.74rem;" onclick="addCustomMcp()">Add</button>
+          </div>
+        </div>`;
+      const auditHtml = (aRes.logs || []).slice(0, 15).map(l => `
+        <div class="recap-item" style="justify-content:space-between;font-size:0.71rem;margin-bottom:4px;">
+          <span><strong>${esc(l.employeeName.split(' ')[0])}</strong> · ${esc(l.toolId)} — ${esc(l.summary)}</span>
+          <span class="vd-pill">${esc(l.status)}</span>
+        </div>`).join('');
+      box.innerHTML = addForm + serversHtml + `<div class="people-group" style="margin:10px 0 6px;">Tool Audit Log</div>` + (auditHtml || '<div style="font-size:0.75rem;color:var(--text-secondary);">No tool calls logged yet.</div>');
+    }
+
+    window.addCustomMcp = async () => {
+      const name = document.getElementById('mcpNameInput').value.trim();
+      const endpoint = document.getElementById('mcpUrlInput').value.trim();
+      if (!name || !endpoint) return;
+      await VirtualDeskAPI.saveMcpServer({ name, transport: 'webhook', endpoint });
+      renderMcpAndAuditView();
+    };
+
+    const switchKbSub = (activeId, viewId) => {
+      ['kbSubTabDocs', 'kbSubTabPerms', 'kbSubTabOutbox', 'kbSubTabReports', 'kbSubTabMcp'].forEach(id => {
+        document.getElementById(id).classList.toggle('active', id === activeId);
+      });
+      ['kbDocsView', 'kbPermsView', 'kbOutboxView', 'kbReportsView', 'kbMcpView'].forEach(id => {
+        document.getElementById(id).style.display = id === viewId ? 'block' : 'none';
+      });
+    };
+
+    document.getElementById('openKbBtn').onclick = async () => {
+      document.getElementById('kbModal').classList.add('open');
+      const toolsRes = await VirtualDeskAPI.getTools();
+      allToolDefs = toolsRes.tools || [];
+      await renderKbDocs();
+      renderPermissionsMatrix();
+    };
+    document.getElementById('closeKbModal').onclick = () => document.getElementById('kbModal').classList.remove('open');
+    document.getElementById('kbSubTabDocs').onclick = () => { switchKbSub('kbSubTabDocs', 'kbDocsView'); renderKbDocs(); };
+    document.getElementById('kbSubTabPerms').onclick = () => { switchKbSub('kbSubTabPerms', 'kbPermsView'); renderPermissionsMatrix(); };
+    document.getElementById('kbSubTabOutbox').onclick = () => { switchKbSub('kbSubTabOutbox', 'kbOutboxView'); renderOutboxView(); };
+    document.getElementById('kbSubTabReports').onclick = () => { switchKbSub('kbSubTabReports', 'kbReportsView'); renderReportsView(); };
+    document.getElementById('kbSubTabMcp').onclick = () => { switchKbSub('kbSubTabMcp', 'kbMcpView'); renderMcpAndAuditView(); };
+    document.getElementById('kbFileInput').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      if (!document.getElementById('kbTitleInput').value.trim()) {
+        document.getElementById('kbTitleInput').value = file.name.replace(/\.(txt|md|json)$/i, '');
+      }
+      document.getElementById('kbContentInput').value = text.slice(0, 8000);
+    };
+    document.getElementById('saveKbDocBtn').onclick = async () => {
+      const title = document.getElementById('kbTitleInput').value.trim();
+      const content = document.getElementById('kbContentInput').value.trim();
+      if (!title || !content) return;
+      await VirtualDeskAPI.saveKbDoc({
+        title,
+        deptScope: document.getElementById('kbScopeInput').value,
+        minClearanceLevel: Number(document.getElementById('kbClearanceInput').value),
+        tags: document.getElementById('kbTagsInput').value,
+        content,
+      });
+      document.getElementById('kbTitleInput').value = '';
+      document.getElementById('kbTagsInput').value = '';
+      document.getElementById('kbContentInput').value = '';
+      renderKbDocs();
+    };
+
+    /* -------- BOOTSTRAP -------- */
+    (async () => {
+      const org = await VirtualDeskAPI.getEmployees();
+      state.employees = org.employees || {};
+      state.participants = state.participants.filter(id => state.employees[id]);
+      if (state.participants.length === 0) state.participants = Object.keys(state.employees).slice(0, 6);
+      renderStage();
+      renderRecap();
+      refreshVoiceHealth();
+      refreshLlmHealth();
+
+      // Poll scheduled commitment alerts every 5s so timed tasks pop into Chat automatically!
+      let lastAlertIso = new Date().toISOString();
+      setInterval(async () => {
+        try {
+          const res = await VirtualDeskAPI.getCommitmentAlerts(lastAlertIso);
+          for (const a of res.alerts || []) {
+            lastAlertIso = a.createdAt;
+            renderRecap();
+            appendChat({
+              emp: state.employees['emp-vishal-01'] || Object.values(state.employees)[0],
+              text: `⏰ Scheduled task finished: ${a.message}`,
+            });
+          }
+        } catch {}
+      }, 5000);
+
+      const first = state.employees[state.participants[0]];
+      if (first) {
+        const wrap = document.getElementById('ccAvatarWrap');
+        const photo = getUniqueRealPhoto(first);
+        wrap.style.background = first.accentColor || '#38bdf8';
+        wrap.innerHTML = photo ? `<img src="${esc(photo)}" alt="${esc(first.name)}" />` : esc(initials(first.name));
+        document.getElementById('ccSpeaker').textContent = first.name;
+        document.getElementById('ccRole').textContent = first.role;
+      }
+
+      try {
+        const roomRes = await VirtualDeskAPI.createRoom({
+          title: 'Q4 Delivery & Hiring Sync',
+          hostId: state.participants[0] || 'emp-ceo-01',
+          participantIds: state.participants,
+          status: 'active',
+        });
+        state.roomId = roomRes.room?.id || null;
+      } catch {}
+    })();
+  </script>
+</body>
+</html>

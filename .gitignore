@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+.cache/
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
+data/outbox/
+data/reports/
+data/tts_cache/
+*.log
+.DS_Store
+Thumbs.db

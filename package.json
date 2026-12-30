@@ -1,0 +1,41 @@
+{
+  "name": "virtualdesk",
+  "version": "1.0.0",
+  "description": "Standalone multi-agent virtual employee workspace with Org Studio, Huddle Room, encrypted memory, and pluggable privacy guardrails",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx watch backend/index.ts",
+    "verify": "tsx backend/scripts/verify_agents.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "multi-agent",
+    "virtual-employees",
+    "huddle",
+    "org-studio",
+    "memory",
+    "sqlite",
+    "pgvector"
+  ],
+  "license": "SEE LICENSE IN LICENSE.md",
+  "dependencies": {
+    "@huggingface/transformers": "^3.3.3",
+    "axios": "^1.7.9",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "kokoro-js": "^1.2.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.7",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VirtualDesk — Sign In</title>
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <style>
+    body {
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 25% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
+                  radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.12), transparent 40%),
+                  var(--bg-canvas);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      padding: 32px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .brand h1 { font-size: 1.35rem; margin: 0; }
+    .sub { color: var(--text-secondary); font-size: 0.85rem; margin: 0 0 22px; }
+    label { display: block; font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #0b1220; color: var(--text-primary);
+      margin-bottom: 14px; font-size: 0.9rem;
+    }
+    input:focus { outline: none; border-color: var(--accent); }
+    .err { color: #fca5a5; font-size: 0.8rem; min-height: 18px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <form class="login-card" id="loginForm">
+    <div class="brand">
+      <span style="font-size:1.5rem">🛰️</span>
+      <h1>VirtualDesk</h1>
+    </div>
+    <p class="sub">Sign in to access your AI workforce huddle &amp; org studio.</p>
+    <label for="username">Username</label>
+    <input id="username" autocomplete="username" value="admin" required />
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required />
+    <button class="vd-btn vd-btn-primary" style="width:100%; padding:11px;" type="submit">Sign In</button>
+    <div class="err" id="errBox"></div>
+  </form>
+  <script src="/js/api.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('errBox');
+      errBox.textContent = '';
+      try {
+        const res = await VirtualDeskAPI.login(
+          document.getElementById('username').value,
+          document.getElementById('password').value
+        );
+        if (res.token) localStorage.setItem('vd_token', res.token);
+        window.location.replace('/');
+      } catch (err) {
+        errBox.textContent = err.message || 'Sign-in failed';
+      }
+    });
+  </script>
+</body>
+</html>
