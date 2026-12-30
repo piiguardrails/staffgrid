@@ -156,20 +156,57 @@ export class StudioGuardrailProvider implements GuardrailProvider {
       const studioMasked = data.masked_text ?? text;
       const studioMapping = data.mapping || {};
 
-      // Secondary local safety sweep (catches any high-entropy API secret Studio rules might skip)
-      const localSweep = await this.fallback.mask(studioMasked);
-      const combinedMapping = { ...studioMapping, ...localSweep.mapping };
+      // Secondary local safety sweep ONLY on plain-text segments outside existing Studio tokens
+      // (Studio can emit partial-preview tokens like <EMAIL_1:pXXXX.XXXX@XXXXXXe.com> that must NOT be double-masked!)
+      const tokenRe = /(<[A-Z][A-Z0-9_]*(?::[^<>]*)?>)/g;
+      const segments = studioMasked.split(tokenRe);
+      const sweepMapping: Record<string, string> = {};
+      const sweepEntities: Array<{ type: string; token: string }> = [];
+      let secretIdx = 0;
+
+      const rebuilt = await Promise.all(
+        segments.map(async (seg) => {
+          if (!seg) return '';
+          if (seg.startsWith('<') && seg.endsWith('>') && /^<[A-Z][A-Z0-9_]*(?::[^<>]*)?>$/.test(seg)) {
+            return seg; // Already protected by Studio!
+          }
+          const swept = await this.fallback.mask(seg);
+          let outSeg = swept.maskedText;
+          for (const ent of swept.entities) {
+            const origVal = swept.mapping[ent.token];
+            if (!origVal) continue;
+            secretIdx++;
+            const uniqueTok = `<${ent.type}_L${secretIdx}>`;
+            outSeg = outSeg.split(ent.token).join(uniqueTok);
+            sweepMapping[uniqueTok] = origVal;
+            sweepEntities.push({ type: ent.type, token: uniqueTok });
+          }
+          return outSeg;
+        })
+      );
+
+      const finalMasked = rebuilt.join('');
+      const combinedMapping = { ...studioMapping, ...sweepMapping };
+
+      // Normalize clean entity type names (e.g. "<PERSON_1:PXXXX Nair>" -> "PERSON")
+      const normalizeType = (token: string) =>
+        token
+          .replace(/^[<\[{(]+|[>\]})]+$/g, '')
+          .split(':')[0]
+          .replace(/_L?\d+$/, '')
+          .toUpperCase();
+
       const entities = Object.keys(combinedMapping).map(token => ({
-        type: token.replace(/[<>\[\]{}()]/g, '').replace(/_\d+$/, ''),
+        type: normalizeType(token),
         token,
       }));
       const interceptionCounts: Record<string, number> = { ...(data.interception_counts || {}) };
-      for (const ent of localSweep.entities) {
+      for (const ent of sweepEntities) {
         interceptionCounts[ent.type] = (interceptionCounts[ent.type] || 0) + 1;
       }
 
       return {
-        maskedText: localSweep.maskedText,
+        maskedText: finalMasked,
         mapping: combinedMapping,
         entities,
         interceptionCounts,
