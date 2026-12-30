@@ -4713,7 +4713,7 @@
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = `call-persona-chip ${emp.id === callAgentId ? 'active' : ''}`;
-        chip.innerHTML = `<span>${emp.thumb || '🤖'}</span> <span>${escapeHtml(emp.name)}</span>`;
+        chip.innerHTML = `<span>${escapeHtml(emp.thumb || '🤖')}</span> <span>${escapeHtml(emp.name)}</span>`;
         chip.onclick = () => switchCallAgent(emp.id);
         container.appendChild(chip);
       });

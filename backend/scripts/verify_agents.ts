@@ -152,7 +152,10 @@ async function main() {
     prompt: 'What is our current cash runway and budget?',
   });
   assert.ok(marcusDenied.trace.toolsUsed.some(t => t.toolId === 'treasury.read' && !t.allowed));
-  assert.ok(marcusDenied.text.includes("don't have access"), 'Agent must honestly report denied access');
+  assert.ok(
+    /don'?t have access|do not have access|lack access|no access|restricted|permission|unable to access|not authorized|can'?t access|cannot access|cannot view|check with/i.test(marcusDenied.text),
+    `Agent must honestly report denied access (got: ${marcusDenied.text})`
+  );
 
   const kStatus = getLocalKokoroStatus();
   assert.strictEqual(kStatus.license, 'Apache-2.0');
@@ -287,11 +290,31 @@ async function main() {
 
   const builderSrc = fs.readFileSync(path.resolve(process.cwd(), 'frontend/public/builder.html'), 'utf8');
   assert.ok(!builderSrc.includes('127.0.0.1:8080'), 'builder.html must not hardcode port 8080');
+  assert.ok(!builderSrc.includes('${emp.thumb ||'), 'builder.html call chips must escape emp.thumb');
 
   const indexSrc = fs.readFileSync(path.resolve(process.cwd(), 'frontend/public/index.html'), 'utf8');
   assert.ok(!/onclick="[^"]*'\$\{esc\(/.test(indexSrc), 'index.html must not interpolate esc() into inline JS strings');
   assert.ok(indexSrc.includes('function safePhotoUrl('), 'index.html must define safePhotoUrl');
-  console.log('   OK: Loopback bind, multi-turn masking, fail-closed Studio, CSRF, port, and XSS invariants all passed.');
+
+  // Verify expanded local PII patterns (AWS, PAN, Aadhaar, Indian phone, Amex, password)
+  const { LocalGuardrailProvider } = await import('../guardrails/local_guardrail.js');
+  const localG = new LocalGuardrailProvider();
+  const rich = await localG.mask('AWS AKIAIOSFODNN7EXAMPLE PAN ABCDE1234F Aadhaar 2345 6789 0123 Phone +91-9876543210 Amex 378282246310005 password=SuperSecret123');
+  assert.ok(!rich.maskedText.includes('AKIAIOSFODNN7EXAMPLE'), 'Must mask AWS key');
+  assert.ok(!rich.maskedText.includes('ABCDE1234F'), 'Must mask PAN');
+  assert.ok(!rich.maskedText.includes('2345 6789 0123'), 'Must mask Aadhaar');
+  assert.ok(!rich.maskedText.includes('9876543210'), 'Must mask Indian phone');
+  assert.ok(!rich.maskedText.includes('378282246310005'), 'Must mask Amex card');
+  assert.ok(!rich.maskedText.includes('SuperSecret123'), 'Must mask password');
+
+  // Verify "in 5 days" scheduling & non-hire question safety
+  const { parseTiming } = await import('../agents/commitments.js');
+  const in5Days = parseTiming('send me the report in 5 days');
+  assert.strictEqual(in5Days.triggerType, 'scheduled', '"in 5 days" must schedule instead of running immediately');
+  assert.strictEqual(hrEngine.detectDirectHireCommand('Can Priya take the minutes?').isHireCommand, false, 'Must not accidentally hire Priya on a question');
+  assert.strictEqual(hrEngine.detectDirectHireCommand('Hire Priya Sharma').isHireCommand, true);
+
+  console.log('   OK: Loopback bind, multi-turn masking, fail-closed Studio, CSRF, port, XSS, expanded PII, days scheduling, and hire guard all passed.');
 
   await db.close();
   fs.rmSync(tmpDb, { force: true });

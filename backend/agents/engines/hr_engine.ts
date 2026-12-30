@@ -65,10 +65,13 @@ export class HrEngine {
     candidateId?: string;
   } {
     const q = (query || '').toLowerCase().trim();
-    if (/\b(should we|do you think|would you|what about|opinion|can we|why should we)\b/i.test(q)) {
+    if (/\b(should we|do you think|would you|what about|opinion|can we|why should we|minutes|notes|summary)\b/i.test(q)) {
       return { isHireCommand: false, candidateName: '' };
     }
-    const approvalVerb = /\b(hire|select|choose|onboard|proceed with|approve|offer|sign|take)\b/i.test(q);
+    if (/^(?:can|could|will|would|did|is|are|does)\s+/i.test(q) || /\?\s*$/.test(q)) {
+      return { isHireCommand: false, candidateName: '' };
+    }
+    const approvalVerb = /\b(hire|select|choose|onboard|proceed with|approve offer|make an offer|offer|sign)\b/i.test(q);
     if (!approvalVerb) return { isHireCommand: false, candidateName: '' };
 
     const activeReq = this.getLatestOpenRequisition();

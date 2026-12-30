@@ -70,7 +70,15 @@ guardrailsRouter.post('/guardrails/test', async (req, res) => {
   const text = String(req.body?.text || '').trim();
   if (!text) return res.status(400).json({ success: false, error: 'Field "text" is required.' });
 
-  const masked = await guardrail.mask(text);
+  let masked;
+  try {
+    masked = await guardrail.mask(text);
+  } catch (err: any) {
+    return res.status(err?.statusCode || 503).json({
+      success: false,
+      error: err?.message || 'PII Guardrail unavailable.',
+    });
+  }
   // Demonstrate bracket-agnostic unmasking using a simulated LLM reply that swaps <TOKEN> to [TOKEN]
   const simulatedLlmReply = masked.maskedText.replace(/<([A-Z0-9_]+)>/g, '[$1]');
   const unmasked = await guardrail.unmask(simulatedLlmReply, masked.mapping);

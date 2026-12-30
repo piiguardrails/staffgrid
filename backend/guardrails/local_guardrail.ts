@@ -46,19 +46,32 @@ export class LocalGuardrailProvider implements GuardrailProvider {
       register('EMAIL', m)
     );
 
-    // 2. API keys / prefixed secrets
-    maskedText = maskedText.replace(/\b(?:sk|pk|ghp|gho|xoxb|AIza)[-_A-Za-z0-9]{16,}\b/g, m =>
+    // 2. API keys / prefixed secrets / AWS access keys
+    maskedText = maskedText.replace(/\b(?:(?:sk|pk|ghp|gho|xoxb|AIza)[-_A-Za-z0-9]{16,}|(?:AKIA|ASIA)[0-9A-Z]{16})\b/g, m =>
       register('SECRET', m)
+    );
+
+    // 2b. Inline passwords (password: ..., pwd=...)
+    maskedText = maskedText.replace(/(\b(?:password|passwd|pwd)\s*[:=]\s*)([^\s,;]+)/gi, (_m, prefix, val) =>
+      `${prefix}${register('PASSWORD', val)}`
     );
 
     // 3. SSN (XXX-XX-XXXX)
     maskedText = maskedText.replace(/\b\d{3}-\d{2}-\d{4}\b/g, m => register('SSN', m));
 
-    // 4. Credit card-like 13-19 digits
-    maskedText = maskedText.replace(/\b(?:\d{4}[-\s]?){3}\d{1,4}\b/g, m => register('CARD', m));
+    // 3b. India PAN (ABCDE1234F)
+    maskedText = maskedText.replace(/\b[A-Z]{5}\d{4}[A-Z]\b/g, m => register('PAN', m));
 
-    // 5. Phone numbers (must have 10+ digits)
-    maskedText = maskedText.replace(/(?<!\w)(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)\d{3}[-.\s]?\d{4}(?!\w)/g, m =>
+    // 3c. India Aadhaar (12 digits grouped 4-4-4)
+    maskedText = maskedText.replace(/\b[2-9]\d{3}[-\s]\d{4}[-\s]\d{4}\b/g, m => register('AADHAAR', m));
+
+    // 4. Credit cards: 13-19 digits + Amex 15-digit (4-6-5)
+    maskedText = maskedText.replace(/\b(?:\d{4}[-\s]?){3}\d{1,4}\b|\b3[47]\d{2}[-\s]?\d{6}[-\s]?\d{5}\b/g, m =>
+      register('CARD', m)
+    );
+
+    // 5. Phone numbers: international/US (10+ digits) and Indian (+91 / 10-digit starting 6-9)
+    maskedText = maskedText.replace(/(?<!\w)(?:\+91[-.\s]?[6-9]\d{4}[-.\s]?\d{5}|(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)\d{3}[-.\s]?\d{4}|[6-9]\d{9})(?!\w)/g, m =>
       register('PHONE', m)
     );
 

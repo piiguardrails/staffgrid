@@ -241,20 +241,26 @@ export async function runAgentLoop(opts: AgentLoopOptions): Promise<AgentLoopRes
     .catch(() => []);
   memoryCount += memories.length;
 
+  const redactInlineEmails = (s: string) =>
+    String(s || '').replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '<REDACTED_EMAIL>');
+
   const commitmentsText =
     activeCommitments.length > 0
       ? activeCommitments
           .map(
             t =>
-              `• [${t.id}] "${t.title}" owner=${t.ownerName} status=${t.status} trigger=${t.triggerType} runAt=${t.runAt || 'n/a'} to=${t.recipient ? (t.recipient === config.defaultRecipientEmail ? t.recipient : '<REDACTED_EMAIL>') : 'n/a'}`
+              `• [${t.id}] "${redactInlineEmails(t.title)}" owner=${t.ownerName} status=${t.status} trigger=${t.triggerType} runAt=${t.runAt || 'n/a'} to=${t.recipient ? (t.recipient === config.defaultRecipientEmail ? t.recipient : '<REDACTED_EMAIL>') : 'n/a'}`
           )
           .join('\n')
       : '(none)';
 
   let memoriesBlock = '[RECALLED ENCRYPTED MEMORIES]: (none relevant)';
   if (memories.length > 0) {
-    const rawMemText = memories.map(m => `• [${m.memory.scope}] ${m.memory.content}`).join('\n');
-    const safeMem = await guardrail.mask(rawMemText);
+    // Namespace any historical <TYPE_N> placeholders to <MEM_TYPE_N> so old memories can NEVER unmask to the current turn's mapping!
+    const namespacedMem = memories
+      .map(m => `• [${m.memory.scope}] ${m.memory.content.replace(/<([A-Z][A-Z0-9_]*(?::[^<>]*)?)>/g, '<MEM_$1>')}`)
+      .join('\n');
+    const safeMem = await guardrail.mask(namespacedMem);
     memoriesBlock = `[RECALLED ENCRYPTED MEMORIES]:\n${safeMem.maskedText}`;
   }
 
@@ -565,7 +571,7 @@ export async function runAgentLoop(opts: AgentLoopOptions): Promise<AgentLoopRes
           commitmentTask = exec.task;
           reportArtifact = exec.report;
           emailDraft = exec.email;
-          observation = `Executed immediately: ${exec.task.resultSummary}`;
+          observation = `Executed immediately: ${redactInlineEmails(exec.task.resultSummary || 'Done')}`;
         } else {
           observation = `Saved commitment ${commitmentTask.id} with status="${commitmentTask.status}", runAt=${commitmentTask.runAt || 'null'}, recipient=<REDACTED_EMAIL>.`;
         }
@@ -630,6 +636,7 @@ export async function runAgentLoop(opts: AgentLoopOptions): Promise<AgentLoopRes
           const sub = await runAgentLoop({
             employee: target,
             prompt: `[Internal question from ${emp.name} (${emp.role})]: ${question}`,
+            mapping: opts.mapping,
             roomId: opts.roomId,
             maxSteps: 2,
             depth: 1,

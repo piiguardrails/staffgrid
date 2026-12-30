@@ -47,7 +47,18 @@ meetingsRouter.post('/room/:id/transcript', async (req, res) => {
   if (!b.speakerId || !b.content) {
     return res.status(400).json({ success: false, error: 'speakerId and content are required.' });
   }
-  const masked = await guardrail.mask(String(b.content));
+  if (!meetingRepo.getRoom(req.params.id)) {
+    return res.status(404).json({ success: false, error: 'Room not found' });
+  }
+  let masked;
+  try {
+    masked = await guardrail.mask(String(b.content));
+  } catch (err: any) {
+    return res.status(err?.statusCode || 503).json({
+      success: false,
+      error: err?.message || 'PII Guardrail unavailable.',
+    });
+  }
   const id = meetingRepo.appendTranscript({
     roomId: req.params.id,
     speakerId: b.speakerId,

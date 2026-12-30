@@ -88,12 +88,20 @@ export function parseTiming(prompt: string, now = new Date()): ParsedTime {
     return { triggerType: 'post_meeting', runAt: null, humanLabel: 'after this meeting ends' };
   }
 
-  // 2. Relative duration: "in 15 seconds", "in 2 minutes", "in 1 hour"
-  const rel = lower.match(/\bin\s+(\d+)\s*(sec(?:ond)?s?|min(?:ute)?s?|hrs?|hours?)\b/i);
+  // 2. Relative duration: "in 15 seconds", "in 2 minutes", "in 1 hour", "in 5 days", "in 2 weeks"
+  const rel = lower.match(/\bin\s+(\d+)\s*(sec(?:ond)?s?|min(?:ute)?s?|hrs?|hours?|days?|weeks?)\b/i);
   if (rel) {
     const qty = parseInt(rel[1], 10);
     const unit = rel[2];
-    const ms = unit.startsWith('sec') ? qty * 1000 : unit.startsWith('min') ? qty * 60_000 : qty * 3_600_000;
+    const ms = unit.startsWith('sec')
+      ? qty * 1000
+      : unit.startsWith('min')
+      ? qty * 60_000
+      : unit.startsWith('week')
+      ? qty * 7 * 86_400_000
+      : unit.startsWith('day')
+      ? qty * 86_400_000
+      : qty * 3_600_000;
     const target = new Date(now.getTime() + ms);
     return {
       triggerType: 'scheduled',
