@@ -77,6 +77,9 @@ async function handleChat(req: Request, res: Response) {
         userOriginal: rawText,
         userMasked: masked.maskedText,
         piiDetectedCount: masked.entities.length,
+        guardrailProvider: masked.provider,
+        maskedEntities: masked.entities.map(e => e.type),
+        interceptionCounts: masked.interceptionCounts || {},
         turns: result.turns,
         activeParticipants: result.activeParticipants,
         isA2A: result.isA2A,
@@ -120,6 +123,9 @@ async function handleChat(req: Request, res: Response) {
         userOriginal: rawText,
         userMasked: masked.maskedText,
         piiDetectedCount: masked.entities.length,
+        guardrailProvider: masked.provider,
+        maskedEntities: masked.entities.map(e => e.type),
+        interceptionCounts: masked.interceptionCounts || {},
         aiResponse: finalText,
         audioDataUri: tts?.audioDataUri,
         delegation: delRes,
@@ -322,6 +328,9 @@ chatRouter.post('/chat/stream', async (req: Request, res: Response) => {
     sendEvent('meta', {
       userOriginal: rawText,
       piiDetectedCount: masked.entities.length,
+      guardrailProvider: masked.provider,
+      maskedEntities: masked.entities.map(e => e.type),
+      interceptionCounts: masked.interceptionCounts || {},
       roomId: roomId || null,
     });
 

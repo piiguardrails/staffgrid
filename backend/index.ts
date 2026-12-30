@@ -17,6 +17,8 @@ import { voiceRouter } from './routes/voice.js';
 import { modelsRouter } from './routes/models.js';
 import { kbRouter } from './routes/kb.js';
 import { automationRouter } from './routes/automation.js';
+import { guardrailsRouter } from './routes/guardrails.js';
+import { getGuardrailStatus } from './guardrails/index.js';
 import { ensureBuiltinMcpServer } from './mcp/mcp_hub.js';
 import { startCommitmentScheduler, stopCommitmentScheduler } from './agents/commitments.js';
 import { getLocalPiperStatus, prewarmLocalPiper, shutdownLocalPiper } from './voice/piper_local.js';
@@ -46,6 +48,7 @@ app.use('/api', requireAuth, departmentsRouter);
 app.use('/api', requireAuth, voiceRouter);
 app.use('/api', requireAuth, kbRouter);
 app.use('/api', requireAuth, automationRouter);
+app.use('/api', requireAuth, guardrailsRouter);
 
 // Page guards
 function sendGuardedPage(res: express.Response, req: express.Request, filename: string) {
@@ -82,6 +85,19 @@ async function bootstrap() {
   if (getLocalPiperStatus().ready) {
     const p = prewarmLocalPiper();
     console.log(`⚡ [Piper-Local] Warmed ${p.warmed.length} public-domain English voices (MIT engine).`);
+  }
+
+  // Non-blocking PII Guardrail Studio handshake when configured
+  if (config.guardrailMode === 'studio' && config.studioUrl) {
+    getGuardrailStatus(true)
+      .then(st => {
+        if (st.studio?.connected) {
+          console.log(`🛡️  [Guardrail Studio] Connected (${st.studio.latencyMs}ms)${st.studio.activeProfiles?.length ? ` · profiles: ${st.studio.activeProfiles.join(', ')}` : ''}`);
+        } else {
+          console.warn(`⚠️  [Guardrail Studio] Unreachable at ${config.studioUrl} (${st.studio?.status}); falling back to local masker.`);
+        }
+      })
+      .catch(() => {});
   }
 
   const server = app.listen(config.port, () => {

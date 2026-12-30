@@ -485,6 +485,7 @@
       <span class="call-title">Q4 Delivery &amp; Hiring Sync</span>
       <span class="vd-pill live" id="callCountPill">6 in call</span>
       <span class="vd-pill" id="llmStatusPill" title="Active LLM provider">⚡ Offline</span>
+      <button class="vd-pill live" id="guardrailPill" style="cursor:pointer" title="Zero-PII Guardrail shield — click to configure PII Guardrail Studio or test masking">🛡️ Zero-PII: Local</button>
     </div>
     <div class="call-actions">
       <div class="seg-toggle" title="Switch theme">
@@ -616,6 +617,7 @@
         <button id="kbSubTabOutbox">📬 Outbox</button>
         <button id="kbSubTabReports">📊 Reports</button>
         <button id="kbSubTabMcp">🔌 MCP &amp; Audit</button>
+        <button id="kbSubTabGuardrails">🛡️ Privacy &amp; PII</button>
       </div>
 
       <div id="kbDocsView" class="modal-scroll">
@@ -657,6 +659,7 @@
       <div id="kbOutboxView" class="modal-scroll" style="display:none;"></div>
       <div id="kbReportsView" class="modal-scroll" style="display:none;"></div>
       <div id="kbMcpView" class="modal-scroll" style="display:none;"></div>
+      <div id="kbGuardrailsView" class="modal-scroll" style="display:none;"></div>
     </div>
   </div>
 
@@ -1082,6 +1085,7 @@
       }
       box.appendChild(row);
       box.scrollTop = box.scrollHeight;
+      return row;
     }
 
     function appendDecision(summary) {
@@ -1187,9 +1191,9 @@
       if (!overrideText) input.value = '';
       document.getElementById('sendBtn').disabled = true;
 
-      appendChat({ isUser: true, text });
+      const userRow = appendChat({ isUser: true, text });
       state.history.push({ role: 'user', content: text });
-      document.getElementById('speakingStatus').textContent = 'Team responding…';
+      document.getElementById('speakingStatus').textContent = 'Masking PII &amp; routing…';
 
       const typingEl = document.createElement('div');
       typingEl.className = 'typing-bubble';
@@ -1210,7 +1214,19 @@
             history: state.history.slice(-8),
           },
           (event, data) => {
-            if (event === 'summoned' && data.officer) {
+            if (event === 'meta') {
+              if (data.piiDetectedCount > 0 && userRow) {
+                const bubble = userRow.querySelector('.chat-bubble');
+                if (bubble) {
+                  const uniqueTypes = Array.from(new Set(data.maskedEntities || [])).join(', ');
+                  const badge = document.createElement('div');
+                  badge.style.cssText = 'margin-top:4px;font-size:0.65rem;opacity:0.92;display:inline-flex;align-items:center;gap:4px;background:rgba(16,185,129,0.25);padding:2px 7px;border-radius:99px;';
+                  badge.textContent = `🛡️ ${data.piiDetectedCount} PII masked before LLM (${data.guardrailProvider}${uniqueTypes ? ' · ' + uniqueTypes : ''})`;
+                  bubble.appendChild(badge);
+                }
+                refreshGuardrailHealth(false);
+              }
+            } else if (event === 'summoned' && data.officer) {
               state.employees[data.officer.id] = data.officer;
               addParticipant(data.officer.id);
             } else if (event === 'turn') {
@@ -1716,13 +1732,138 @@
       renderMcpAndAuditView();
     };
 
+    async function refreshGuardrailHealth(checkStudio = true) {
+      const pill = document.getElementById('guardrailPill');
+      if (!pill) return;
+      try {
+        const st = await VirtualDeskAPI.getGuardrailStatus(checkStudio);
+        const maskedTotal = st.telemetry?.totalEntitiesMasked || 0;
+        const suffix = maskedTotal > 0 ? ` · ${maskedTotal} masked` : '';
+        if (st.mode === 'studio') {
+          if (st.studio?.connected) {
+            pill.textContent = `🛡️ Studio Live (${st.studio.latencyMs}ms)${suffix}`;
+            pill.classList.add('live');
+          } else {
+            pill.textContent = `🛡️ Studio Fallback → Local${suffix}`;
+            pill.classList.remove('live');
+          }
+        } else if (st.mode === 'off') {
+          pill.textContent = '⚠️ Guardrails: Off';
+          pill.classList.remove('live');
+        } else {
+          pill.textContent = `🛡️ Zero-PII: Local${suffix}`;
+          pill.classList.add('live');
+        }
+      } catch {
+        pill.textContent = '🛡️ Zero-PII: Local';
+      }
+    }
+
+    async function renderGuardrailsView() {
+      const box = document.getElementById('kbGuardrailsView');
+      const st = await VirtualDeskAPI.getGuardrailStatus(true);
+      const t = st.telemetry || {};
+      const countsHtml = Object.entries(t.entityCounts || {})
+        .map(([k, v]) => `<span class="vd-pill live">${esc(k)}: ${esc(v)}</span>`)
+        .join(' ') || '<span style="font-size:0.72rem;color:var(--text-secondary);">No PII intercepted in this session yet.</span>';
+
+      const studioBanner = st.studio
+        ? st.studio.connected
+          ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);font-size:0.74rem;">
+              <strong>✅ Studio Connected</strong> (${esc(st.studio.latencyMs)}ms)${st.studio.activeProfiles?.length ? ` · Profiles: ${esc(st.studio.activeProfiles.join(', '))}` : ''}
+              ${st.studio.availableEntities?.length ? `<div style="margin-top:3px;color:var(--text-secondary);">Entities: ${esc(st.studio.availableEntities.slice(0, 12).join(', '))}</div>` : ''}
+            </div>`
+          : `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);font-size:0.74rem;">
+              <strong>⚠️ Studio Unreachable:</strong> ${esc(st.studio.status)} — safely falling back to local regex/entropy masker.
+            </div>`
+        : '';
+
+      box.innerHTML = `
+        <div class="kb-card" style="background:var(--bg-surface);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+            <strong>🛡️ Zero-PII Guardrail Engine</strong>
+            <span class="vd-pill ${st.mode === 'off' ? '' : 'live'}">Active: ${esc(st.mode)}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:140px 1fr 1fr;gap:8px;margin-bottom:8px;">
+            <select id="grModeSelect" class="field-input">
+              <option value="local" ${st.mode === 'local' ? 'selected' : ''}>local (built-in)</option>
+              <option value="studio" ${st.mode === 'studio' ? 'selected' : ''}>studio (HTTP)</option>
+              <option value="off" ${st.mode === 'off' ? 'selected' : ''}>off (unsafe)</option>
+            </select>
+            <input id="grStudioUrl" class="field-input" placeholder="http://localhost:8000" value="${esc(st.studioUrl || '')}" />
+            <input id="grStudioKey" class="field-input" type="password" placeholder="${st.studioHasApiKey ? 'API key saved (leave blank to keep)' : 'Optional x-api-key'}" />
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button class="vd-btn vd-btn-primary" style="padding:6px 12px;font-size:0.75rem;" onclick="saveGuardrailSettings()">Save &amp; Test Handshake</button>
+            <span style="font-size:0.71rem;color:var(--text-secondary);">Changes apply live without restart. Raw secrets are never stored in telemetry.</span>
+          </div>
+          ${studioBanner}
+        </div>
+
+        <div class="kb-card">
+          <strong style="display:block;margin-bottom:6px;">Live Session Telemetry (Zero Raw PII Stored)</strong>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:0.75rem;margin-bottom:8px;">
+            <span>Requests screened: <strong>${esc(t.totalRequests || 0)}</strong></span>
+            <span>Entities masked: <strong>${esc(t.totalEntitiesMasked || 0)}</strong></span>
+            <span>Last latency: <strong>${esc(t.lastLatencyMs || 0)}ms</strong></span>
+            <span>Studio fallbacks: <strong>${esc(t.studioFallbacks || 0)}</strong></span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${countsHtml}</div>
+          ${t.lastMaskedPreview ? `<div style="margin-top:8px;font-size:0.7rem;color:var(--text-secondary);">Last masked payload sent to LLM: <code style="color:var(--text-primary);">${esc(t.lastMaskedPreview)}</code></div>` : ''}
+        </div>
+
+        <div class="kb-card" style="background:var(--bg-surface);">
+          <strong style="display:block;margin-bottom:6px;">🧪 Zero-PII Sandbox (Preview What the LLM Actually Sees)</strong>
+          <textarea id="grSandboxInput" class="field-input" rows="2" placeholder="Try: Email john.doe@acme.com, phone 415-555-0199, SSN 123-45-6789, key sk-1234567890abcdefghijklmnop">Email john.doe@acme.com about SSN 123-45-6789 and key sk-1234567890abcdefghijklmnop</textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+            <span style="font-size:0.7rem;color:var(--text-secondary);">Runs locally against the active guardrail — zero LLM call.</span>
+            <button class="vd-btn vd-btn-primary" style="padding:5px 12px;font-size:0.74rem;" onclick="runGuardrailSandbox()">Test Masking</button>
+          </div>
+          <div id="grSandboxOut" style="margin-top:8px;"></div>
+        </div>
+      `;
+    }
+
+    window.saveGuardrailSettings = async () => {
+      const mode = document.getElementById('grModeSelect').value;
+      const studioUrl = document.getElementById('grStudioUrl').value.trim();
+      const keyVal = document.getElementById('grStudioKey').value;
+      const payload = { mode, studioUrl };
+      if (keyVal.trim()) payload.studioApiKey = keyVal.trim();
+      await VirtualDeskAPI.saveGuardrailConfig(payload);
+      await refreshGuardrailHealth(true);
+      renderGuardrailsView();
+    };
+
+    window.runGuardrailSandbox = async () => {
+      const text = document.getElementById('grSandboxInput').value.trim();
+      if (!text) return;
+      const out = document.getElementById('grSandboxOut');
+      const res = await VirtualDeskAPI.testGuardrailMask(text);
+      const ents = (res.entities || []).map(e => `<span class="vd-pill live">${esc(e.type)} → ${esc(e.token)}</span>`).join(' ');
+      out.innerHTML = `
+        <div style="padding:8px 10px;border-radius:8px;background:var(--docket-bg);border:1px solid var(--border);font-size:0.74rem;">
+          <div style="margin-bottom:4px;"><strong>Sent to LLM (${esc(res.provider)}, ${esc(res.latencyMs)}ms):</strong></div>
+          <div style="font-family:monospace;white-space:pre-wrap;margin-bottom:6px;color:var(--accent-emerald);">${esc(res.maskedText)}</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">${ents || '<span style="color:var(--text-secondary);">No PII detected</span>'}</div>
+          <div style="font-size:0.69rem;color:var(--text-secondary);">Bracket-agnostic unmask round-trip: <strong>${res.unmaskedRoundTripOk ? '✅ Exact match' : '⚠️ Mismatch'}</strong></div>
+        </div>`;
+      refreshGuardrailHealth(false);
+    };
+
     const switchKbSub = (activeId, viewId) => {
-      ['kbSubTabDocs', 'kbSubTabPerms', 'kbSubTabOutbox', 'kbSubTabReports', 'kbSubTabMcp'].forEach(id => {
+      ['kbSubTabDocs', 'kbSubTabPerms', 'kbSubTabOutbox', 'kbSubTabReports', 'kbSubTabMcp', 'kbSubTabGuardrails'].forEach(id => {
         document.getElementById(id).classList.toggle('active', id === activeId);
       });
-      ['kbDocsView', 'kbPermsView', 'kbOutboxView', 'kbReportsView', 'kbMcpView'].forEach(id => {
+      ['kbDocsView', 'kbPermsView', 'kbOutboxView', 'kbReportsView', 'kbMcpView', 'kbGuardrailsView'].forEach(id => {
         document.getElementById(id).style.display = id === viewId ? 'block' : 'none';
       });
+    };
+
+    document.getElementById('guardrailPill').onclick = async () => {
+      document.getElementById('kbModal').classList.add('open');
+      switchKbSub('kbSubTabGuardrails', 'kbGuardrailsView');
+      await renderGuardrailsView();
     };
 
     document.getElementById('openKbBtn').onclick = async () => {
@@ -1738,6 +1879,7 @@
     document.getElementById('kbSubTabOutbox').onclick = () => { switchKbSub('kbSubTabOutbox', 'kbOutboxView'); renderOutboxView(); };
     document.getElementById('kbSubTabReports').onclick = () => { switchKbSub('kbSubTabReports', 'kbReportsView'); renderReportsView(); };
     document.getElementById('kbSubTabMcp').onclick = () => { switchKbSub('kbSubTabMcp', 'kbMcpView'); renderMcpAndAuditView(); };
+    document.getElementById('kbSubTabGuardrails').onclick = () => { switchKbSub('kbSubTabGuardrails', 'kbGuardrailsView'); renderGuardrailsView(); };
     document.getElementById('kbFileInput').onchange = async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -1774,6 +1916,7 @@
       renderRecap();
       refreshVoiceHealth();
       refreshLlmHealth();
+      refreshGuardrailHealth(true);
 
       // Poll scheduled commitment alerts every 5s so timed tasks pop into Chat automatically!
       let lastAlertIso = new Date().toISOString();
