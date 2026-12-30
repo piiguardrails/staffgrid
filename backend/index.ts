@@ -31,7 +31,22 @@ const publicPath = fs.existsSync(path.resolve(__dirname, '../frontend/public'))
   : path.resolve(process.cwd(), 'frontend/public');
 
 const app = express();
-app.use(cors());
+const allowedCorsOrigins = config.corsOrigins;
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow same-origin / CLI requests (no Origin header)
+      if (!origin) return callback(null, true);
+      // Explicit allowlist when CORS_ORIGINS is configured
+      if (allowedCorsOrigins.length > 0) {
+        return callback(null, allowedCorsOrigins.includes(origin));
+      }
+      // Local-dev default: localhost / 127.0.0.1 only (tighter than wildcard '*')
+      const isLocal = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(origin);
+      return callback(null, isLocal);
+    },
+  })
+);
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ limit: '25mb', extended: true }));
 

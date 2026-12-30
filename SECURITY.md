@@ -13,6 +13,11 @@ StaffGrid ships in **alpha / local-dev mode** by default:
 - Never commit `.env`, API keys, SQLite databases (`data/*.sqlite*`), generated reports (`data/reports/`), or email drafts (`data/outbox/`).
 - All of these paths are excluded in `.gitignore`.
 
+## Known Transitive Dependency Notes
+- `@huggingface/transformers` (pulled by optional `kokoro-js`) depends transitively on `sharp` and `tar` (install-time/native packaging), which carry upstream advisories with no non-breaking automatic fix yet. StaffGrid does **not** pass user-uploaded images, SVGs, or untrusted tar archives through either package (photo cropping runs in the browser canvas).
+- `CORS_ORIGINS` defaults to `localhost` / `127.0.0.1` only when unset; set an explicit allowlist before any hosted deployment.
+- If enabling `DATABASE_SSL=true` in production PostgreSQL, review `rejectUnauthorized` in `backend/db/client.ts` and `backend/memory/adapters/postgres_adapter.ts` to verify CA certificates.
+
 ## Reporting a Vulnerability
 Please do **not** open a public issue for security vulnerabilities.
 Report privately using GitHub Security Advisories:
