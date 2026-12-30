@@ -1,7 +1,7 @@
 {
   "name": "staffgrid",
   "version": "1.0.0",
-  "description": "Standalone multi-agent virtual employee workspace with Org Studio, Huddle Room, encrypted memory, and pluggable privacy guardrails",
+  "description": "StaffGrid — Local-first Agentic AI Employees & Virtual IT Company with MS Teams-style live meetings, offline Piper voices, MCP tools, encrypted memory, and PII guardrails",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
@@ -12,13 +12,17 @@
     "typecheck": "tsc --noEmit"
   },
   "keywords": [
+    "agentic-ai",
     "multi-agent",
-    "virtual-employees",
-    "huddle",
-    "org-studio",
-    "memory",
-    "sqlite",
-    "pgvector"
+    "ai-employees",
+    "virtual-company",
+    "voice-agents",
+    "mcp",
+    "local-first",
+    "react-agent",
+    "pii-guardrails",
+    "piper-tts",
+    "fair-code"
   ],
   "license": "SEE LICENSE IN LICENSE.md",
   "dependencies": {

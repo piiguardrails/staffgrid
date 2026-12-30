@@ -1,8 +1,8 @@
-# StaffGrid
+# StaffGrid — Agentic AI Employees & Virtual IT Company
 
-> **Status:** Early Alpha / Hobby-to-Fair-Code Preview — runs locally with zero API keys required.
+> **Status:** Early Alpha / Fair-Code Preview — runs locally with zero API keys required.
 
-**StaffGrid** is a local-first, **MS Teams-style multi-agent meeting room** where AI teammates have distinct roles, real photo portraits, distinct offline voices, scoped Knowledge Base access, RBAC tools, encrypted memory, and human-like meeting commitments.
+**StaffGrid** is a local-first **agentic AI workforce** with an **MS Teams-style live meeting room** where AI employees have distinct roles, real photo portraits, offline neural voices, scoped Knowledge Base access, RBAC tools, encrypted memory, MCP integration, and human-like meeting commitments.
 
 Instead of another terminal or developer node graph, a manager opens one URL and immediately runs a live meeting with a CEO, CFO, Systems Architect, Head of People Ops, Legal Counsel, and Principal Automation Engineer.
 

@@ -65,7 +65,7 @@ app.use(express.static(publicPath, { index: false }));
 
 async function bootstrap() {
   console.log('======================================================');
-  console.log('          StaffGrid — Multi-Agent Workspace           ');
+  console.log('  StaffGrid — Agentic AI Employees & Virtual IT Company ');
   console.log('======================================================');
 
   await db.initialize();
