@@ -43,7 +43,7 @@ export async function callMcpServer(
     return { ok: false, source: serverId, data: { error: 'MCP server unavailable' } };
   }
 
-  // Built-in zero-setup mock MCP data (derived from real live VirtualDesk repos!)
+  // Built-in zero-setup mock MCP data (derived from real live StaffGrid repos!)
   if (server.transport === 'builtin') {
     const fin = financeEngine.generateDocket();
     const sys = systemsEngine.generateDocket();

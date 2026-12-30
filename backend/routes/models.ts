@@ -10,7 +10,7 @@ export const modelsRouter = Router();
 modelsRouter.get('/health', (_req, res) => {
   res.json({
     status: 'ok',
-    service: 'virtualdesk',
+    service: 'staffgrid',
     uptimeSec: Math.round(process.uptime()),
     db: db.getStatus(),
     guardrailMode: guardrail.mode,

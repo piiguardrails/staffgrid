@@ -317,7 +317,7 @@ export async function executeCommitment(
       summary,
       ``,
       ...(actionItems.length ? ['Action Items:', ...actionItems.map(a => `• ${a.taskDescription || a.taskTitle}`), ''] : []),
-      `Full report saved as ${report.id}.html / ${report.id}.md in VirtualDesk.`,
+      `Full report saved as ${report.id}.html / ${report.id}.md in StaffGrid.`,
       ``,
       `Best,`,
       owner.name,
@@ -328,7 +328,7 @@ export async function executeCommitment(
       fromEmployeeId: owner.id,
       fromName: owner.name,
       toEmail: task.recipient || config.defaultRecipientEmail,
-      subject: `${task.title} — VirtualDesk`,
+      subject: `${task.title} — StaffGrid`,
       bodyText,
       reportId: report.id,
     });

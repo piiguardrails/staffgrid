@@ -4,7 +4,7 @@ import { LocalGuardrailProvider } from './local_guardrail.js';
 import { GuardrailProvider, MaskResult } from './types.js';
 
 /**
- * Optional adapter for connecting VirtualDesk to Enterprise PII Guardrail Studio.
+ * Optional adapter for connecting StaffGrid to Enterprise PII Guardrail Studio.
  * Automatically falls back to the local regex/entropy masker if Studio is unreachable.
  */
 export class StudioGuardrailProvider implements GuardrailProvider {

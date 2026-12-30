@@ -3,7 +3,7 @@ import { Readable } from 'stream';
 import { config } from '../config.js';
 
 /**
- * Distinct ElevenLabs premade voice IDs mapped per VirtualDesk teammate.
+ * Distinct ElevenLabs premade voice IDs mapped per StaffGrid teammate.
  * Override any mapping via ELEVENLABS_VOICE_MAP='{"emp-vishal-01":"<voiceId>"}' in .env.
  */
 const DEFAULT_ELEVENLABS_VOICES: Record<string, string> = {

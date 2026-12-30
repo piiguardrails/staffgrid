@@ -494,7 +494,7 @@ export async function runAgentLoop(opts: AgentLoopOptions): Promise<AgentLoopRes
           authorName: emp.name,
           title: String(args.title || 'Executive Report'),
           summary: `Prepared by ${emp.name} (${turns.length} turns, ${actions.length} action items).`,
-          sourceTools: sources.length ? sources : ['virtualdesk'],
+          sourceTools: sources.length ? sources : ['staffgrid'],
           metrics,
           sections: sections.length ? sections : [{ heading: 'Overview', body: 'Report initialized.' }],
         });
@@ -504,7 +504,7 @@ export async function runAgentLoop(opts: AgentLoopOptions): Promise<AgentLoopRes
           fromEmployeeId: emp.id,
           fromName: emp.name,
           toEmail: String(args.to || config.defaultRecipientEmail),
-          subject: String(args.subject || 'Update from VirtualDesk'),
+          subject: String(args.subject || 'Update from StaffGrid'),
           bodyText: String(args.body || ''),
           reportId: args.includeReportId ? String(args.includeReportId) : (reportArtifact?.id || null),
         });

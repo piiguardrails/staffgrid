@@ -27,12 +27,12 @@ export function buildEmailHtml(subject: string, bodyText: string, fromName: stri
 <html><body style="font-family:Inter,Segoe UI,Arial,sans-serif;background:#f3f5f9;padding:24px;color:#0f172a;">
   <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
     <div style="background:#2563eb;color:#ffffff;padding:16px 22px;">
-      <div style="font-size:12px;opacity:0.85;">VirtualDesk · Automated Brief</div>
+      <div style="font-size:12px;opacity:0.85;">StaffGrid · Automated Brief</div>
       <h2 style="margin:4px 0 0;font-size:18px;">${escapeHtml(subject)}</h2>
     </div>
     <div style="padding:22px;font-size:14px;">${paragraphs}</div>
     <div style="padding:12px 22px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">
-      Prepared by <strong>${escapeHtml(fromName)}</strong> via VirtualDesk
+      Prepared by <strong>${escapeHtml(fromName)}</strong> via StaffGrid
     </div>
   </div>
 </body></html>`;
@@ -82,7 +82,7 @@ export async function dispatchEmail(emailId: string): Promise<OutboxEmailRecord 
       await axios.post(
         config.emailWebhookUrl,
         {
-          event: 'virtualdesk.email.send',
+          event: 'staffgrid.email.send',
           id: email.id,
           from: `${email.fromName} <${config.smtpFrom}>`,
           to: email.toEmail,

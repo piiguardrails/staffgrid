@@ -1,8 +1,8 @@
-# VirtualDesk
+# StaffGrid
 
 > **Status:** Early Alpha / Hobby-to-Fair-Code Preview — runs locally with zero API keys required.
 
-**VirtualDesk** is a local-first, **MS Teams-style multi-agent meeting room** where AI teammates have distinct roles, real photo portraits, distinct offline voices, scoped Knowledge Base access, RBAC tools, encrypted memory, and human-like meeting commitments.
+**StaffGrid** is a local-first, **MS Teams-style multi-agent meeting room** where AI teammates have distinct roles, real photo portraits, distinct offline voices, scoped Knowledge Base access, RBAC tools, encrypted memory, and human-like meeting commitments.
 
 Instead of another terminal or developer node graph, a manager opens one URL and immediately runs a live meeting with a CEO, CFO, Systems Architect, Head of People Ops, Legal Counsel, and Principal Automation Engineer.
 
@@ -32,7 +32,7 @@ npm run dev             # Huddle Room: http://localhost:8090/ | Org Studio: /bui
 ```
 
 ### Enable Local Piper Voices (Optional, Zero API Key)
-Place the MIT `rhasspy/piper` (`2023.11.14-2`) binary in `.cache/piper/piper/` and the Public-Domain `.onnx` + `.onnx.json` models in `.cache/piper/voices/` (see [ATTRIBUTION.md](./ATTRIBUTION.md)). VirtualDesk auto-detects and prewarms them on boot. Without Piper or cloud keys, VirtualDesk falls back seamlessly to instant 0ms Browser `SpeechSynthesis`.
+Place the MIT `rhasspy/piper` (`2023.11.14-2`) binary in `.cache/piper/piper/` and the Public-Domain `.onnx` + `.onnx.json` models in `.cache/piper/voices/` (see [ATTRIBUTION.md](./ATTRIBUTION.md)). StaffGrid auto-detects and prewarms them on boot. Without Piper or cloud keys, StaffGrid falls back seamlessly to instant 0ms Browser `SpeechSynthesis`.
 
 ## Scripts
 | Command | Description |
@@ -50,7 +50,7 @@ Place the MIT `rhasspy/piper` (`2023.11.14-2`) binary in `.cache/piper/piper/` a
 - Org Studio (`/builder`) theme sync with the main Meeting Room tokens is planned.
 
 ## License & Commercial Use
-VirtualDesk uses a **Fair-Code / Sustainable Use** license model (draft in [LICENSE.md](./LICENSE.md)):
+StaffGrid uses a **Fair-Code / Sustainable Use** license model (draft in [LICENSE.md](./LICENSE.md)):
 - **Free** for personal, hobby, research, and **internal business use**.
 - **Commercial license required** to host as a SaaS, white-label, or sell access to external clients.
 

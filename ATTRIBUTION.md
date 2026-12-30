@@ -1,6 +1,6 @@
 # Third-Party Attribution & Pre-Publish Asset Audit
 
-VirtualDesk uses permissive, commercial-friendly engines and datasets with no
+StaffGrid uses permissive, commercial-friendly engines and datasets with no
 revenue cap. Keep this file updated whenever dependencies or media change.
 
 ## Voice Engines & Models

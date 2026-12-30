@@ -93,7 +93,7 @@ export async function generateCompletion(opts: LlmGenerateOptions): Promise<LlmG
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${apiKey}`,
-        'X-Title': 'VirtualDesk Multi-Agent Workspace',
+        'X-Title': 'StaffGrid Multi-Agent Workspace',
       },
       timeout: Math.min(config.requestTimeoutMs, 20000),
     });

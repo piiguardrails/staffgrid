@@ -65,7 +65,7 @@ export class SystemsEngine {
 
     return {
       docketId: 'SYS-2026-DIAG',
-      title: 'VirtualDesk Infrastructure & Telemetry Diagnostics',
+      title: 'StaffGrid Infrastructure & Telemetry Diagnostics',
       nodeHostname: os.hostname() || 'local-node',
       architecture: `${os.arch()} • ${os.platform()}`,
       clusterStatus: usedPct > 92 ? 'DEGRADED' : 'OPTIMAL',

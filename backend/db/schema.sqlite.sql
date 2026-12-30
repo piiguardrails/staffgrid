@@ -1,4 +1,4 @@
--- VirtualDesk Unified Local Schema (SQLite via Node 24 node:sqlite)
+-- StaffGrid Unified Local Schema (SQLite via Node 24 node:sqlite)
 
 CREATE TABLE IF NOT EXISTS employees (
   id TEXT PRIMARY KEY,

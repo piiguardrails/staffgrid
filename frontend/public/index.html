@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VirtualDesk — Team Meeting</title>
+  <title>StaffGrid — Team Meeting</title>
   <link rel="stylesheet" href="/css/tokens.css" />
   <style>
     body {
@@ -917,7 +917,7 @@
 
     window.exportRecapMarkdown = () => {
       const lines = [
-        '# VirtualDesk — Meeting Recap',
+        '# StaffGrid — Meeting Recap',
         `Date: ${new Date().toISOString().slice(0, 10)}`,
         `Participants: ${state.participants.map(id => state.employees[id]?.name).filter(Boolean).join(', ')}`,
         '',
@@ -930,7 +930,7 @@
       const blob = new Blob([lines.join('\n')], { type: 'text/markdown' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `virtualdesk-recap-${new Date().toISOString().slice(0, 10)}.md`;
+      a.download = `staffgrid-recap-${new Date().toISOString().slice(0, 10)}.md`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 500);
     };

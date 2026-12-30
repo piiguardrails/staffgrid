@@ -256,7 +256,7 @@ async function main() {
   fs.rmSync(tmpDb, { force: true });
   fs.rmSync(`${tmpDb}-wal`, { force: true });
   fs.rmSync(`${tmpDb}-shm`, { force: true });
-  console.log('\nALL VIRTUALDESK VERIFICATION CHECKS PASSED!');
+  console.log('\nALL STAFFGRID VERIFICATION CHECKS PASSED!');
 }
 
 main().catch(err => {

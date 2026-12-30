@@ -1,6 +1,6 @@
-# Contributing to VirtualDesk
+# Contributing to StaffGrid
 
-Thank you for your interest in improving VirtualDesk!
+Thank you for your interest in improving StaffGrid!
 
 ## Ways to Contribute
 - **Tools & MCP connectors:** add new server adapters under `backend/mcp/` or departmental tools under `backend/agents/tools/`.
@@ -26,9 +26,9 @@ npm run verify   # Run end-to-end verification suite (uses temp SQLite DB)
 - Package a one-line setup script to fetch `.cache/piper/` voices automatically
 
 ## Contributor License Agreement (CLA) — Draft Notice
-By submitting a Pull Request to VirtualDesk, you certify that:
+By submitting a Pull Request to StaffGrid, you certify that:
 1. You wrote the contribution yourself (or have full legal authority from your employer to submit it).
 2. The contribution contains **no secrets, API keys, customer data, or confidential employer code**.
-3. You grant the VirtualDesk maintainer (`[Your Legal Name or Company]`) a perpetual, worldwide, royalty-free, irrevocable license to use, modify, distribute, and **sublicense** your contribution under both the Fair-Code license (`LICENSE.md`) and any future commercial/enterprise licenses — while you retain copyright to your original contribution.
+3. You grant the StaffGrid maintainer (`[Your Legal Name or Company]`) a perpetual, worldwide, royalty-free, irrevocable license to use, modify, distribute, and **sublicense** your contribution under both the Fair-Code license (`LICENSE.md`) and any future commercial/enterprise licenses — while you retain copyright to your original contribution.
 
 > **Employees contributing from work:** If you created a fix on company time, a company laptop, or a company-paid AI tool, obtain written approval from your employer **before** opening a PR.

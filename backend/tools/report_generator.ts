@@ -41,7 +41,7 @@ export function createExecutiveReport(opts: {
   const mdLines: string[] = [
     `# ${opts.title}`,
     `> Prepared by **${opts.authorName}** · ${dateLabel} IST`,
-    `> Sources: ${opts.sourceTools.join(', ') || 'VirtualDesk Workspace'}`,
+    `> Sources: ${opts.sourceTools.join(', ') || 'StaffGrid Workspace'}`,
     '',
     '## Executive Summary',
     opts.summary,
@@ -97,7 +97,7 @@ export function createExecutiveReport(opts: {
 <body style="font-family:Inter,Segoe UI,Arial,sans-serif;background:#eef2f7;margin:0;padding:28px;color:#0f172a;">
   <article style="max-width:780px;margin:0 auto;background:#ffffff;border:1px solid #dbe2ea;border-radius:14px;overflow:hidden;box-shadow:0 12px 32px rgba(15,23,42,0.08);">
     <header style="background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#ffffff;padding:26px 30px;">
-      <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;opacity:0.8;">VirtualDesk Executive Report · ${escapeHtml(id)}</div>
+      <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;opacity:0.8;">StaffGrid Executive Report · ${escapeHtml(id)}</div>
       <h1 style="margin:6px 0 6px;font-size:22px;">${escapeHtml(opts.title)}</h1>
       <div style="font-size:12px;opacity:0.88;">Prepared by ${escapeHtml(opts.authorName)} · ${escapeHtml(dateLabel)} IST · Sources: ${escapeHtml(opts.sourceTools.join(', '))}</div>
     </header>

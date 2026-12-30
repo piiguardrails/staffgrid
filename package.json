@@ -1,5 +1,5 @@
 {
-  "name": "virtualdesk",
+  "name": "staffgrid",
   "version": "1.0.0",
   "description": "Standalone multi-agent virtual employee workspace with Org Studio, Huddle Room, encrypted memory, and pluggable privacy guardrails",
   "type": "module",

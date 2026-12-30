@@ -1,4 +1,4 @@
-# VirtualDesk Fair-Code / Sustainable Use License (DRAFT)
+# StaffGrid Fair-Code / Sustainable Use License (DRAFT)
 
 > **Notice:** This is a draft Fair-Code license template inspired by the
 > [Sustainable Use License](https://github.com/n8n-io/n8n/blob/master/LICENSE.md)
@@ -13,17 +13,17 @@ You may use, copy, modify, and self-host this software **for free** strictly for
 1. **Personal, hobby, research, and educational purposes.**
 2. **Internal business purposes** inside your own organization (including running
    an internal fork on your organization's infrastructure).
-3. **Non-commercial contributions** submitted back to the official VirtualDesk
+3. **Non-commercial contributions** submitted back to the official StaffGrid
    repository (subject to `CONTRIBUTING.md`).
 
 ## Restricted Uses (Requires a Commercial License)
 Without a separate written **Commercial / Enterprise License** from the copyright
 holder, you may **NOT**:
-1. Offer VirtualDesk (modified or unmodified) as a **hosted SaaS, managed service,
+1. Offer StaffGrid (modified or unmodified) as a **hosted SaaS, managed service,
    or cloud offering** to external third parties or customers (paid or free).
-2. Allow external end users to create, configure, or run VirtualDesk workspaces,
+2. Allow external end users to create, configure, or run StaffGrid workspaces,
    teams, or agent workflows on your infrastructure.
-3. **White-label, rebrand, or resell** VirtualDesk as a competing commercial product.
+3. **White-label, rebrand, or resell** StaffGrid as a competing commercial product.
 4. Remove or obscure copyright, license, or attribution notices.
 
 ## Third-Party Components

@@ -65,7 +65,7 @@ app.use(express.static(publicPath, { index: false }));
 
 async function bootstrap() {
   console.log('======================================================');
-  console.log('         VirtualDesk — Multi-Agent Workspace          ');
+  console.log('          StaffGrid — Multi-Agent Workspace           ');
   console.log('======================================================');
 
   await db.initialize();
@@ -93,7 +93,7 @@ async function bootstrap() {
   });
 
   const shutdown = async () => {
-    console.log('\n🛑 Shutting down VirtualDesk...');
+    console.log('\n🛑 Shutting down StaffGrid...');
     stopCommitmentScheduler();
     shutdownLocalPiper();
     await db.close();
