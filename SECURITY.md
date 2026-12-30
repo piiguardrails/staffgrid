@@ -15,4 +15,5 @@ StaffGrid ships in **alpha / local-dev mode** by default:
 
 ## Reporting a Vulnerability
 Please do **not** open a public issue for security vulnerabilities.
-Email `[security@example.com]` with reproduction steps and impact.
+Report privately using GitHub Security Advisories:
+https://github.com/piiguardrails/staffgrid/security/advisories/new

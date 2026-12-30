@@ -55,3 +55,5 @@ StaffGrid uses a **Fair-Code / Sustainable Use** license model (draft in [LICENS
 - **Commercial license required** to host as a SaaS, white-label, or sell access to external clients.
 
 See [ATTRIBUTION.md](./ATTRIBUTION.md) for third-party voice/model licenses and [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a PR.
+
+Part of the **[PII Guardrails](https://github.com/piiguardrails)** ecosystem — repository: `https://github.com/piiguardrails/staffgrid`.

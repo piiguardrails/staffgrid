@@ -6,7 +6,7 @@
 > (and fill in your legal entity/copyright holder name) before public launch
 > or commercial licensing.
 
-Copyright (c) 2026 [Your Legal Name or Company]
+Copyright (c) 2026 PII Guardrails (https://github.com/piiguardrails)
 
 ## Permitted Uses (Free)
 You may use, copy, modify, and self-host this software **for free** strictly for:
@@ -32,7 +32,8 @@ own permissive licenses — see [ATTRIBUTION.md](./ATTRIBUTION.md).
 
 ## Commercial & Enterprise Licensing
 For managed hosting, white-labeling, commercial embedding, or Enterprise Edition
-licensing, contact: `[your-email@example.com]`.
+licensing, open an inquiry at https://github.com/piiguardrails/staffgrid/discussions
+(or contact the org maintainers via https://github.com/piiguardrails).
 
 ## Disclaimer of Warranty
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
