@@ -53,8 +53,10 @@ function pushAlert(task: ScheduledTaskRecord, message: string) {
 }
 
 export function extractEmailAddress(text: string): string | null {
-  const m = text.match(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/);
-  return m ? m[0] : null;
+  // Never grab masked Studio preview tokens like <EMAIL_1:vX@XXXXI.com> as a real deliverable email!
+  const scrubbed = (text || '').replace(/<[A-Z][A-Z0-9_]*(?::[^<>]*)?>/g, ' ');
+  const m = scrubbed.match(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/);
+  return m && !/[X]{2,}/.test(m[0]) ? m[0] : null;
 }
 
 export function parseClockTime(text: string): { hours: number; minutes: number } | null {

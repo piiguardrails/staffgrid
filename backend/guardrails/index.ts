@@ -24,6 +24,7 @@ const studioProvider = new StudioGuardrailProvider(config.studioUrl || '', confi
 const noopProvider = new NoopGuardrailProvider();
 
 let activeMode: GuardrailMode = config.guardrailMode;
+let lastStudioStatus: StudioConnectionStatus | null = null;
 
 // Privacy-safe telemetry: tracks counts, types, latency, and MASKED previews only (never raw PII!)
 const telemetry: GuardrailTelemetry = {
@@ -82,6 +83,17 @@ export const guardrail: GuardrailProvider = {
         }, {}),
     };
     recordTelemetry(enriched, activeMode === 'studio' && studioProvider.lastFallbackUsed);
+    if (activeMode === 'studio' && studioProvider.getUrl()) {
+      const ok = !studioProvider.lastFallbackUsed;
+      lastStudioStatus = {
+        ...(lastStudioStatus || { configured: true, url: studioProvider.getUrl(), activeProfiles: undefined, availableEntities: undefined }),
+        configured: true,
+        url: studioProvider.getUrl(),
+        connected: ok,
+        status: ok ? 'ok' : (lastStudioStatus?.status || 'Studio unreachable'),
+        latencyMs: enriched.latencyMs ?? lastStudioStatus?.latencyMs ?? 0,
+      };
+    }
     return enriched;
   },
   async unmask(text: string, mapping: Record<string, string>): Promise<string> {
@@ -98,6 +110,7 @@ export function configureGuardrails(opts: {
     activeMode = opts.mode;
   }
   if (opts.studioUrl !== undefined || opts.studioApiKey !== undefined) {
+    lastStudioStatus = null;
     studioProvider.configure(
       opts.studioUrl !== undefined ? opts.studioUrl : studioProvider.getUrl(),
       opts.studioApiKey
@@ -116,10 +129,10 @@ export async function getGuardrailStatus(checkStudio = true): Promise<{
   studio: StudioConnectionStatus | null;
   telemetry: GuardrailTelemetry;
 }> {
-  const studio =
-    checkStudio && (activeMode === 'studio' || studioProvider.getUrl())
-      ? await studioProvider.testConnection(2500)
-      : null;
+  if (checkStudio && (activeMode === 'studio' || studioProvider.getUrl())) {
+    lastStudioStatus = await studioProvider.testConnection(2500);
+  }
+  const studio = activeMode === 'studio' || studioProvider.getUrl() ? lastStudioStatus : null;
   return {
     mode: activeMode,
     studioUrl: studioProvider.getUrl(),
@@ -130,7 +143,8 @@ export async function getGuardrailStatus(checkStudio = true): Promise<{
 }
 
 export async function testStudioConnection(): Promise<StudioConnectionStatus> {
-  return studioProvider.testConnection(3000);
+  lastStudioStatus = await studioProvider.testConnection(3000);
+  return lastStudioStatus;
 }
 
 export type { GuardrailMode, GuardrailProvider, MaskResult, StudioConnectionStatus } from './types.js';

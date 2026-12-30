@@ -317,6 +317,16 @@ export class AutomationRepository {
     return rows.map(mapEmail);
   }
 
+  public updateOutboxEmail(id: string, patch: { toEmail?: string; subject?: string; bodyText?: string }): OutboxEmailRecord | null {
+    const existing = this.getEmail(id);
+    if (!existing) return null;
+    const m = { ...existing, ...patch };
+    db.getSqlite()
+      .prepare('UPDATE outbox_emails SET to_email = ?, subject = ?, body_text = ? WHERE id = ?;')
+      .run(m.toEmail, m.subject, m.bodyText, id);
+    return this.getEmail(id);
+  }
+
   public updateEmailStatus(id: string, status: OutboxEmailRecord['status'], deliveryMode?: string): OutboxEmailRecord | null {
     const existing = this.getEmail(id);
     if (!existing) return null;

@@ -339,8 +339,24 @@ chatRouter.post('/chat/stream', async (req: Request, res: Response) => {
 
     let emitChain = Promise.resolve();
 
-    const emitTurn = async (turn: any) => {
+    const unmaskTurnPayload = async (turn: any) => {
       turn.text = await guardrail.unmask(turn.text, masked.mapping);
+      if (turn.recapNote) turn.recapNote = await guardrail.unmask(turn.recapNote, masked.mapping);
+      if (turn.commitmentTask?.recipient) {
+        turn.commitmentTask.recipient = await guardrail.unmask(turn.commitmentTask.recipient, masked.mapping);
+      }
+      if (turn.emailDraft) {
+        turn.emailDraft.toEmail = await guardrail.unmask(turn.emailDraft.toEmail, masked.mapping);
+        turn.emailDraft.subject = await guardrail.unmask(turn.emailDraft.subject, masked.mapping);
+        turn.emailDraft.bodyText = await guardrail.unmask(turn.emailDraft.bodyText, masked.mapping);
+      }
+      if (turn.reportArtifact?.summary) {
+        turn.reportArtifact.summary = await guardrail.unmask(turn.reportArtifact.summary, masked.mapping);
+      }
+    };
+
+    const emitTurn = async (turn: any) => {
+      await unmaskTurnPayload(turn);
       if (withTts) {
         const officer = getOfficer(turn.speakerId);
         const tts = await synthesizeSpeech({

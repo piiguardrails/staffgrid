@@ -11,6 +11,8 @@ import { isLlmConfigured, runAgentLoop } from './agent_loop.js';
 import { isGroupGreeting, quickGreetingReply, runAutonomousAgent } from './autonomous_agent.js';
 import { handleCommitmentMessage, onMeetingEnded } from './commitments.js';
 import { meetingRepo } from '../db/repositories/meeting_repo.js';
+import { automationRepo } from '../db/repositories/automation_repo.js';
+import { config } from '../config.js';
 import { stripSpeakerPrefix } from '../llm/text_cleanup.js';
 import { financeEngine } from './engines/finance_engine.js';
 import { hrEngine } from './engines/hr_engine.js';
@@ -19,6 +21,7 @@ import {
   detectMeetingSummon,
   detectMultiAgentDebate,
   resolveDomainOfficer,
+  unmaskText,
 } from './intent_router.js';
 import { getOfficer, getRoster } from './personas.js';
 
@@ -245,6 +248,7 @@ export async function executeHuddleTurn(opts: HuddleTurnOptions): Promise<Huddle
   }
 
   // Fallback path (offline / no API key): Check pending clarification or new commitment via rules
+  // Note: restore real email ONLY for local SQLite recipient field — never sent to LLM!
   const commit = await handleCommitmentMessage({
     prompt,
     roomId: opts.roomId,
@@ -252,6 +256,35 @@ export async function executeHuddleTurn(opts: HuddleTurnOptions): Promise<Huddle
     defaultOwnerId: opts.defaultSpeakerId,
   });
   if (commit.handled && commit.owner && commit.reply) {
+    // Unmask any Studio/local PII token locally in SQLite recipient/email fields (LLM never saw raw email!)
+    if (opts.mapping && Object.keys(opts.mapping).length > 0) {
+      const realFromPrompt = (() => {
+        const unm = unmaskText(prompt, opts.mapping);
+        const m = unm.match(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/);
+        return m ? m[0] : null;
+      })();
+      if (commit.task) {
+        const nextRecipient = unmaskText(commit.task.recipient || '', opts.mapping);
+        const fixedRecipient =
+          nextRecipient && !/[X]{2,}/.test(nextRecipient) && !nextRecipient.includes('<EMAIL_')
+            ? nextRecipient
+            : realFromPrompt || config.defaultRecipientEmail;
+        if (fixedRecipient && fixedRecipient !== commit.task.recipient) {
+          commit.task = automationRepo.updateTask(commit.task.id, { recipient: fixedRecipient }) || commit.task;
+        }
+      }
+      if (commit.email) {
+        const fixedTo =
+          realFromPrompt && (/[X]{2,}/.test(commit.email.toEmail) || commit.email.toEmail.includes('<EMAIL_') || commit.email.toEmail === 'me@virtualdesk.local')
+            ? realFromPrompt
+            : unmaskText(commit.email.toEmail, opts.mapping);
+        const fixedBody = unmaskText(commit.email.bodyText, opts.mapping);
+        commit.email.toEmail = fixedTo;
+        commit.email.bodyText = fixedBody;
+        automationRepo.updateOutboxEmail(commit.email.id, { toEmail: fixedTo, bodyText: fixedBody });
+      }
+      commit.reply = unmaskText(commit.reply, opts.mapping);
+    }
     emit(
       makeTurn(commit.owner, commit.reply, {
         commitmentTask: commit.task,
