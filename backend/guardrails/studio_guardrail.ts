@@ -17,7 +17,7 @@ interface StudioUnmaskResponse {
 
 /**
  * Full-fidelity adapter for Enterprise PII Guardrail Studio.
- * Matches the exact contract from pii-guardrail-orchestrator:
+ * Matches the PII Guardrail Studio HTTP API contract:
  *   - GET  /health       -> handshake + latency
  *   - GET  /api/config   -> ACTIVE_PROFILES, AVAILABLE_ENTITIES, MAX_PAYLOAD_LENGTH
  *   - POST /mask         -> { text } -> { masked_text, mapping, interception_counts, highlighted_html }
