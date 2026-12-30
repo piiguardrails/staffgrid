@@ -23,6 +23,7 @@ export interface AppConfig {
   guardrailMode: GuardrailMode;
   studioUrl?: string;
   studioApiKey?: string;
+  studioFailClosed: boolean;
   defaultProvider: 'openai' | 'openrouter' | 'local';
   defaultModel: string;
   openaiApiKey?: string;
@@ -94,6 +95,7 @@ export const config: AppConfig = {
   guardrailMode,
   studioUrl: process.env.STUDIO_URL ? process.env.STUDIO_URL.trim().replace(/\/+$/, '') : undefined,
   studioApiKey: process.env.STUDIO_API_KEY || undefined,
+  studioFailClosed: process.env.STUDIO_FAIL_CLOSED === 'true',
   defaultProvider: (['openai', 'openrouter', 'local'].includes((process.env.DEFAULT_PROVIDER || '').toLowerCase())
     ? (process.env.DEFAULT_PROVIDER || 'openai').toLowerCase()
     : 'openai') as 'openai' | 'openrouter' | 'local',

@@ -1,8 +1,17 @@
 import axios, { AxiosInstance } from 'axios';
 import http from 'http';
 import https from 'https';
+import { config } from '../config.js';
 import { LocalGuardrailProvider } from './local_guardrail.js';
 import { GuardrailProvider, MaskResult, StudioConfig, StudioConnectionStatus } from './types.js';
+
+export class GuardrailUnavailableError extends Error {
+  public readonly statusCode = 503;
+  constructor(message: string) {
+    super(message);
+    this.name = 'GuardrailUnavailableError';
+  }
+}
 
 interface StudioMaskResponse {
   masked_text: string;
@@ -132,6 +141,9 @@ export class StudioGuardrailProvider implements GuardrailProvider {
     const t0 = Date.now();
     this.lastFallbackUsed = false;
     if (!this.studioUrl) {
+      if (config.studioFailClosed) {
+        throw new GuardrailUnavailableError('PII Guardrail Studio is not configured and STUDIO_FAIL_CLOSED=true.');
+      }
       this.lastFallbackUsed = true;
       const localRes = await this.fallback.mask(text);
       return { ...localRes, latencyMs: Date.now() - t0 };
@@ -215,6 +227,9 @@ export class StudioGuardrailProvider implements GuardrailProvider {
         latencyMs: Date.now() - t0,
       };
     } catch (err: any) {
+      if (config.studioFailClosed) {
+        throw new GuardrailUnavailableError(`PII Guardrail Studio unreachable (${err.message}); blocking LLM call because STUDIO_FAIL_CLOSED=true.`);
+      }
       this.lastFallbackUsed = true;
       console.warn(`⚠️  [Guardrail] Studio unavailable (${err.message}); using local fallback.`);
       const localRes = await this.fallback.mask(text);

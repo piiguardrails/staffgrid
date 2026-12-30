@@ -247,7 +247,10 @@ export async function executeCommitment(
 
     const kpi = kpiRes.data || {};
     const ops = opsRes.data || {};
-    summary = `Live operational and executive report compiled from ${opsRes.source}. Cash stands at ${kpi.cashBalance || '$4.20M'} (${kpi.runwayMonths || 28} mo runway) with ${ops.slaUptimePct || 99.94}% SLA uptime and ${ops.openIncidents ?? 0} active incidents.`;
+    const isBuiltinMock = opsRes.source.toLowerCase().includes('mock');
+    summary = isBuiltinMock
+      ? `Demo / sample operational snapshot from ${opsRes.source} (mock figures — connect a real MCP server for live data). Cash stands at ${kpi.cashBalance || '$4.20M'} (${kpi.runwayMonths || 28} mo runway) with ${ops.slaUptimePct || 99.94}% SLA uptime and ${ops.openIncidents ?? 0} active incidents.`
+      : `Operational and executive report compiled from ${opsRes.source}. Cash stands at ${kpi.cashBalance || '$4.20M'} (${kpi.runwayMonths || 28} mo runway) with ${ops.slaUptimePct || 99.94}% SLA uptime and ${ops.openIncidents ?? 0} active incidents.`;
 
     metrics.push(
       { label: 'Cash Balance', value: String(kpi.cashBalance || '$4.20M') },

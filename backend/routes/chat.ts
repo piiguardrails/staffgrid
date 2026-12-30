@@ -98,7 +98,20 @@ async function handleChat(req: Request, res: Response) {
   }
 
   const cleanedText = cleanWisprText(rawText);
-  const { maskedText: maskedPrompt, maskedHistory, masked } = await maskConversation(cleanedText, history);
+  let maskedPrompt: string;
+  let maskedHistory: ChatMessage[];
+  let masked: MaskResult;
+  try {
+    const out = await maskConversation(cleanedText, history);
+    maskedPrompt = out.maskedText;
+    maskedHistory = out.maskedHistory;
+    masked = out.masked;
+  } catch (err: any) {
+    return res.status(err?.statusCode || 503).json({
+      success: false,
+      error: err?.message || 'PII Guardrail unavailable; LLM call blocked.',
+    });
+  }
   const key = apiKey || openrouterApiKey || undefined;
   const resolvedProvider = provider === 'openrouter' || provider === 'local' ? provider : undefined;
 
@@ -463,7 +476,11 @@ chatRouter.post('/chat/stream', async (req: Request, res: Response) => {
       turnCount: result.turns.length,
     });
   } catch (err: any) {
-    sendEvent('error', { message: err.message || 'Streaming error' });
+    if (err?.statusCode === 503) {
+      sendEvent('error', { message: err.message || 'PII Guardrail unavailable; LLM call blocked.' });
+    } else {
+      sendEvent('error', { message: err.message || 'Streaming error' });
+    }
   } finally {
     res.end();
   }

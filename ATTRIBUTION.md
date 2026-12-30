@@ -21,7 +21,7 @@ revenue cap. Keep this file updated whenever dependencies or media change.
 ## Pre-Publish Media Audit Checklist (Check Before Pushing Publicly!)
 Before making this repository public on GitHub, review and decide whether to
 keep, replace, or credit each file under `frontend/public/`:
-- [ ] `frontend/public/assets/profiles/vishal_prajapati.jpg` — personal portrait (replace with placeholder if publishing anonymously)
+- [x] `frontend/public/assets/profiles/vishal_prajapati.jpg` — author's own portrait (approved by owner)
 - [ ] `frontend/public/assets/bot_*.jpg` and `bot_avatar_*.png` — verify origin/redistribution rights
 - [ ] `frontend/public/assets/facecap.glb`, `GLTFLoader.js`, `meshopt_decoder.js` — verify upstream licenses/credits
 - [ ] `frontend/public/avatar/01_neutral.png` .. `18_*.png` — verify origin/redistribution rights

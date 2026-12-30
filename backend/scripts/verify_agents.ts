@@ -252,6 +252,47 @@ async function main() {
   }
   console.log('   OK: Post-meeting wait, End Meeting trigger, clarification memory, scheduled task, MCP report, outbox & audit log all verified.');
 
+  console.log('11. Running permanent security regression checks...');
+  const { config: appCfg } = await import('../config.js');
+  const { extractEmailAddress } = await import('../agents/commitments.js');
+  const { StudioGuardrailProvider, GuardrailUnavailableError } = await import('../guardrails/studio_guardrail.js');
+
+  assert.strictEqual(appCfg.host, '127.0.0.1', 'Default HOST must bind to loopback 127.0.0.1');
+  assert.strictEqual(extractEmailAddress('send to <EMAIL_1:vX@XXXXI.com>'), null, 'Must ignore Studio preview tokens');
+  assert.strictEqual(extractEmailAddress('send to vX@XXXXI.com'), null, 'Must ignore masked preview hints');
+  assert.strictEqual(extractEmailAddress('send to priya@acme.com'), 'priya@acme.com');
+
+  // Verify unified multi-turn masking produces non-colliding tokens across turns
+  const sep = 'SGVERIFYSEP99';
+  const mt = await guardrail.mask(`Email alice@alpha.com\n${sep}\nCC bob@beta.com`);
+  const mtParts = mt.maskedText.split(sep);
+  assert.ok(!mtParts[0].includes('alice@alpha.com') && !mtParts[1].includes('bob@beta.com'), 'History & prompt must both mask');
+  assert.notStrictEqual(
+    mtParts[0].match(/<EMAIL_[^>]+>/)?.[0],
+    mtParts[1].match(/<EMAIL_[^>]+>/)?.[0],
+    'Cross-turn email tokens must not collide'
+  );
+
+  // Verify STUDIO_FAIL_CLOSED blocks LLM calls instead of silent fallback
+  const prevFailClosed = appCfg.studioFailClosed;
+  appCfg.studioFailClosed = true;
+  const deadStudio = new StudioGuardrailProvider('http://127.0.0.1:1', 'dummy', 300);
+  await assert.rejects(() => deadStudio.mask('alice@alpha.com'), GuardrailUnavailableError);
+  appCfg.studioFailClosed = prevFailClosed;
+
+  // Verify static security invariants
+  const serverSrc = fs.readFileSync(path.resolve(process.cwd(), 'backend/index.ts'), 'utf8');
+  assert.ok(!/app\.use\(\s*express\.urlencoded/.test(serverSrc), 'express.urlencoded middleware must stay removed');
+  assert.ok(serverSrc.includes('sec-fetch-site'), 'CSRF Origin/Fetch-Metadata check must be present');
+
+  const builderSrc = fs.readFileSync(path.resolve(process.cwd(), 'frontend/public/builder.html'), 'utf8');
+  assert.ok(!builderSrc.includes('127.0.0.1:8080'), 'builder.html must not hardcode port 8080');
+
+  const indexSrc = fs.readFileSync(path.resolve(process.cwd(), 'frontend/public/index.html'), 'utf8');
+  assert.ok(!/onclick="[^"]*'\$\{esc\(/.test(indexSrc), 'index.html must not interpolate esc() into inline JS strings');
+  assert.ok(indexSrc.includes('function safePhotoUrl('), 'index.html must define safePhotoUrl');
+  console.log('   OK: Loopback bind, multi-turn masking, fail-closed Studio, CSRF, port, and XSS invariants all passed.');
+
   await db.close();
   fs.rmSync(tmpDb, { force: true });
   fs.rmSync(`${tmpDb}-wal`, { force: true });
